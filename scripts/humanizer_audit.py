@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run compact Humanizer-de single-file audits in one process."""
+"""Run compact Humanizer-DSB single-file audits in one process."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import datenschutz_lint
 import german_pattern_lint
 import register_lint
 import rhythm_lint
@@ -23,7 +24,7 @@ from cli_output import atomic_write_text, handle_cli_input_errors, print_json, r
 import text_scope
 
 
-SOURCES = ("unicode", "rhythm", "german_pattern", "register", "syntax")
+SOURCES = ("unicode", "rhythm", "german_pattern", "register", "datenschutz", "syntax")
 RHYTHM_KEYS = (
     "sentence_count",
     "mean_sentence_length",
@@ -57,7 +58,7 @@ LATEST_EXCLUDED_DIRS = {
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run compact Humanizer-de lint audit.")
+    parser = argparse.ArgumentParser(description="Run compact Humanizer-DSB lint audit.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--file", type=Path, help="UTF-8 text file to audit.")
     source.add_argument("--latest", type=Path, help="Directory whose newest recursive *.md file should be audited.")
@@ -348,6 +349,21 @@ def compact_register_findings(findings: list[dict]) -> list[dict]:
     return compact
 
 
+def compact_datenschutz_findings(findings: list[dict]) -> list[dict]:
+    return [
+        {
+            "source": "datenschutz",
+            "pattern": 0,
+            "kind": item["kind"],
+            "severity": item["severity"],
+            "advisory": True,
+            "summary": short_text(f"{item['message']}: {evidence_summary(item['evidence'])}", width=200),
+            "spans": item["spans"],
+        }
+        for item in findings
+    ]
+
+
 def compact_syntax_findings(findings: list[dict]) -> list[dict]:
     return [
         {
@@ -404,6 +420,7 @@ def analyze_file(
     rhythm_report = rhythm_lint.analyze(text, file=str(path), scope="user_text", mode=mode)
     german_report = german_pattern_lint.lint(text, mode=mode, precise=precise)
     register_report = register_lint.lint(text, mode=mode, precise=precise)
+    datenschutz_report = datenschutz_lint.lint(text)
     syntax_report = None
     if precise:
         # nlp aus dem geteilten Prozess-Cache der Linter wiederverwenden,
@@ -416,12 +433,14 @@ def analyze_file(
         "rhythm": len(rhythm_report["suspicions"]),
         "german_pattern": len(german_report["findings"]),
         "register": len(register_report["findings"]),
+        "datenschutz": len(datenschutz_report["findings"]),
     }
     findings = (
         compact_unicode_findings(unicode_findings)
         + compact_rhythm_findings(rhythm_report["suspicions"])
         + compact_german_pattern_findings(german_report["findings"])
         + compact_register_findings(register_report["findings"])
+        + compact_datenschutz_findings(datenschutz_report["findings"])
         + compact_syntax_findings(syntax_report["findings"] if syntax_report else [])
     )
     preflight = preflight_assessment(

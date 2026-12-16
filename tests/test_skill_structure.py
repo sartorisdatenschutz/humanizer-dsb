@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_VERSION = "5.28.4"
+EXPECTED_VERSION = "1.0.0"
 EXPECTED_PATTERN_COUNT = 72
 
 
@@ -37,7 +37,9 @@ class SkillStructureTests(unittest.TestCase):
         self.assertIn("scripts/unicode_lint.py", text)
         self.assertIn("scripts/rhythm_lint.py", text)
         self.assertIn(".venv/bin/python", text)
-        self.assertIn("make lt FILE=<datei>", text)
+        self.assertIn("evidence_lint.py --before-file", text)
+        self.assertIn("references/datenschutz-profil.md", text)
+        self.assertIn("Norm-Lock", text)
 
         body = text.split("---", 2)[-1]
         # Grenze am 2026-08-03 von 2000 auf 2300 angehoben (Autor-Entscheid).
@@ -46,30 +48,33 @@ class SkillStructureTests(unittest.TestCase):
         # Arbeit -- Muster 9 (Trikolon) blieb deshalb in einem Autorentext
         # unbemerkt. Die Pass-Annotation in patterns.md plus der Audit-Zweig
         # kosten rund 150 Woerter und schliessen die Luecke fuer alle 72.
+        # humanizer-dsb 1.0.0: auf 2600 angehoben fuer die Datenschutz-Regeln, die vor
+        # dem Nachladen des Profils gelten muessen.
         # Die Grenze bleibt bestehen: SKILL.md ist ein Router, kein Handbuch.
-        self.assertLessEqual(len(re.findall(r"\S+", body)), 2300)
+        self.assertLessEqual(len(re.findall(r"\S+", body)), 2600)
 
     def test_skill_frontmatter_is_hybrid_safe(self):
         text = read_utf8(ROOT / "SKILL.md")
         frontmatter = text.split("---", 2)[1]
 
-        self.assertIn("name: humanizer-de", frontmatter)
-        self.assertIn("allowed-tools:", frontmatter)
+        self.assertIn("name: humanizer-dsb", frontmatter)
+        # Der Skill liest fremde Texte: Schreiben und Shell bleiben freigabepflichtig.
+        self.assertIn("allowed-tools: [Read, Grep, Glob]\n", frontmatter)
         self.assertIn("metadata:", frontmatter)
         self.assertNotIn("allowed_tools:", frontmatter)
-        self.assertNotRegex(frontmatter, r"(?m)^name:\s+Humanizer \(Deutsch\)$")
+        self.assertNotRegex(frontmatter, r"(?m)^name:\s+Humanizer DSB$")
 
         agent_yaml = read_utf8(ROOT / "agents" / "openai.yaml")
-        self.assertIn('display_name: "Humanizer (Deutsch)"', agent_yaml)
-        self.assertIn("$humanizer-de", agent_yaml)
+        self.assertIn('display_name: "Humanizer DSB"', agent_yaml)
+        self.assertIn("$humanizer-dsb", agent_yaml)
         self.assertIn("allow_implicit_invocation: true", agent_yaml)
 
-        skill_wrapper = ROOT / "skills" / "humanizer-de"
+        skill_wrapper = ROOT / "skills" / "humanizer-dsb"
         wrapper_file = skill_wrapper / "SKILL.md"
         wrapper_text = read_utf8(wrapper_file)
         self.assertTrue(wrapper_file.is_file())
         self.assertFalse(wrapper_file.is_symlink())
-        self.assertIn("name: humanizer-de", wrapper_text)
+        self.assertIn("name: humanizer-dsb", wrapper_text)
         self.assertIn("../../SKILL.md", wrapper_text)
         self.assertIn("Plugin-Root", wrapper_text)
         self.assertEqual({path.name for path in skill_wrapper.iterdir()}, {"SKILL.md"})
@@ -85,7 +90,7 @@ class SkillStructureTests(unittest.TestCase):
         # YAML-based skill installers report "No valid skills found".
         frontmatters = {
             path: read_utf8(path).split("---", 2)[1]
-            for path in (ROOT / "SKILL.md", ROOT / "skills" / "humanizer-de" / "SKILL.md")
+            for path in (ROOT / "SKILL.md", ROOT / "skills" / "humanizer-dsb" / "SKILL.md")
         }
 
         plain_scalar = re.compile(r"(?m)^(\s*)([A-Za-z][\w-]*):[ \t]+(?!['\"|>#\[{])(.+\S)[ \t]*$")
@@ -116,7 +121,7 @@ class SkillStructureTests(unittest.TestCase):
         self.assertLessEqual(len(description), 220)
         self.assertIn("bestehenden deutschen Text", description)
         self.assertIn("deutschen Text humanisieren", description)
-        wrapper = read_utf8(ROOT / "skills" / "humanizer-de" / "SKILL.md")
+        wrapper = read_utf8(ROOT / "skills" / "humanizer-dsb" / "SKILL.md")
         wrapper_description = re.search(r"^description:\s*(.+)$", wrapper, re.MULTILINE)
         self.assertIsNotNone(wrapper_description)
         self.assertEqual(wrapper_description.group(1), description)
@@ -133,7 +138,7 @@ class SkillStructureTests(unittest.TestCase):
     def test_output_prelude_has_suppression_clause(self):
         text = read_utf8(ROOT / "SKILL.md")
 
-        self.assertIn("Less machine. More voice.", text)
+        self.assertIn("Weniger Floskel. Mehr Klarheit.", text)
         self.assertIn("Weglassen bei Raw-JSON", text)
 
     def test_release_metadata_stays_in_sync(self):
@@ -158,11 +163,11 @@ class SkillStructureTests(unittest.TestCase):
         self.assertEqual(plugin["version"], EXPECTED_VERSION)
         self.assertEqual(codex_plugin["version"], EXPECTED_VERSION)
         self.assertNotIn("version", marketplace_plugin)
-        self.assertEqual(codex_marketplace["name"], "humanizer-de")
-        self.assertEqual(codex_marketplace_plugin["name"], "humanizer-de")
+        self.assertEqual(codex_marketplace["name"], "humanizer-dsb")
+        self.assertEqual(codex_marketplace_plugin["name"], "humanizer-dsb")
         self.assertEqual(codex_marketplace_plugin["source"]["path"], "./")
         self.assertEqual(codex_marketplace_plugin["policy"]["installation"], "AVAILABLE")
-        self.assertIn("codex plugin marketplace add marmbiz/humanizer-de", readme_text)
+        self.assertIn("codex plugin marketplace add sartorisdatenschutz/humanizer-dsb", readme_text)
         self.assertIn(f"- **{EXPECTED_VERSION}**", readme_text)
         self.assertIn(f"v{EXPECTED_VERSION}", patterns_text.splitlines()[2])
         self.assertIn(f"v{EXPECTED_VERSION}", decision_text.splitlines()[2])
@@ -172,7 +177,7 @@ class SkillStructureTests(unittest.TestCase):
         self.assertEqual(plugin["license"], codex_plugin["license"])
         self.assertEqual(
             warp_text.splitlines()[0],
-            f"# WARP - Humanizer (Deutsch) Entwicklerleitfaden (v{EXPECTED_VERSION})",
+            f"# WARP - Humanizer DSB Entwicklerleitfaden (v{EXPECTED_VERSION})",
         )
 
         expected_pattern_label = f"{EXPECTED_PATTERN_COUNT} Muster"
@@ -209,7 +214,12 @@ class SkillStructureTests(unittest.TestCase):
 
         self.assertIn("permissions:\n  contents: read", workflow)
         self.assertIn("--fail-on never", workflow)
-        self.assertIn("actions/upload-artifact@v7", workflow)
+        for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+            text = read_utf8(path)
+            uses = re.findall(r"uses: \S+@(\S+)", text)
+            self.assertTrue(uses)
+            self.assertTrue(all(re.fullmatch(r"[0-9a-f]{40}", ref) for ref in uses), path.name)
+            self.assertEqual(text.count("actions/checkout@"), text.count("persist-credentials: false"))
         self.assertNotIn("pull_request_target", workflow)
         self.assertNotRegex(workflow, r"(?m)^\s*(?:issues|pull-requests):\s*write\s*$")
 
@@ -354,8 +364,8 @@ class SkillStructureTests(unittest.TestCase):
         installation = readme.split("## Installation", 1)[1].split("## Benutzung", 1)[0]
         install_doc = read_utf8(ROOT / "docs" / "installation.md")
 
-        self.assertIn("codex plugin marketplace add marmbiz/humanizer-de", installation)
-        self.assertIn("/plugin install humanizer-de@humanizer-de", installation)
+        self.assertIn("codex plugin marketplace add sartorisdatenschutz/humanizer-dsb", installation)
+        self.assertIn("/plugin install humanizer-dsb@humanizer-dsb", installation)
         self.assertIn("**Nicht installiert werden:**", installation)
         self.assertIn("### Funktioniert es?", installation)
         self.assertIn("docs/installation.md", installation)
@@ -371,7 +381,7 @@ class SkillStructureTests(unittest.TestCase):
 
         self.assertIn("## Installationsregeln für Assistenten", install_doc)
         self.assertIn("Keine Zusatzsoftware ohne Zustimmung", install_doc)
-        self.assertIn("`$HOME/.claude/skills/humanizer-de/`", install_doc)
+        self.assertIn("`$HOME/.claude/skills/humanizer-dsb/`", install_doc)
         self.assertIn("Aktivierung nicht behaupten", install_doc)
         self.assertIn("docs/installation.md#installationsregeln-für-assistenten", readme)
 

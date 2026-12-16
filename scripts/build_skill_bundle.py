@@ -17,7 +17,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from cli_output import handle_cli_input_errors, print_json  # noqa: E402
 
-BUNDLE_NAME = "humanizer-de"
+BUNDLE_NAME = "humanizer-dsb"
 DEFAULT_OUTPUT = ROOT / "dist" / f"{BUNDLE_NAME}.zip"
 
 # Everything is listed by name: a directory sweep would pick up untracked files and make
@@ -29,8 +29,9 @@ BUNDLE_FILES = (
     "assets/checkliste-ki-tells.md",
 )
 
-# The ten files SKILL.md routes into.
+# The files SKILL.md routes into.
 BUNDLE_REFERENCES = (
+    "datenschutz-profil.md",
     "de-naturalness.md",
     "decision-tables.md",
     "evidence-ledger.md",
@@ -47,6 +48,7 @@ BUNDLE_REFERENCES = (
 # it needs tests/ fixtures or an external CLI and only fails inside the bundle.
 BUNDLE_SCRIPTS = (
     "cli_output.py",
+    "datenschutz_lint.py",
     "doctor.py",
     "evidence_lint.py",
     "german_pattern_lint.py",

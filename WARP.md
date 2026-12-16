@@ -1,18 +1,19 @@
-# WARP - Humanizer (Deutsch) Entwicklerleitfaden (v5.28.4)
+# WARP - Humanizer DSB Entwicklerleitfaden (v1.0.0)
 
 WARP = Workflow, Architecture, References, Principles.
 
 ## Architektur
 
 `SKILL.md` ist die kanonische SOP und nicht die Musterquelle. Der Plugin-Eintrag unter
-`skills/humanizer-de/SKILL.md` ist nur der schlanke Runtime-Router.
+`skills/humanizer-dsb/SKILL.md` ist nur der schlanke Runtime-Router.
 Der folgende Baum zeigt die zentralen Dateien, nicht den vollständigen Repository-Inhalt:
 
 ```text
-humanizer-de/
+humanizer-dsb/
 ├── SKILL.md                         # SOP, Trigger, Ablauf, Toolroutine
 ├── references/
 │   ├── patterns.md                  # vollständiger 72-Musterkatalog
+│   ├── datenschutz-profil.md        # Branchenregeln: Texttypen, Rechtsbegriffe, Vertraulichkeit
 │   ├── decision-tables.md           # Overlap- und Moduslogik
 │   ├── qgir.md                      # Quality-Guided Iterative Revision
 │   ├── evidence-ledger.md           # Claim-Delta und Faktenanker
@@ -25,6 +26,7 @@ humanizer-de/
 │   ├── humanizer_two_pass.py        # getrenntes Audit und begrenzter Rewrite
 │   ├── detection_snapshot.py        # report-only Stand der Fixture- und FP-Befunde
 │   ├── register_lint.py             # Register-/Profil-Drift
+│   ├── datenschutz_lint.py          # überholte Normen, absolute Zusagen, Branchenfloskeln
 │   ├── german_pattern_lint.py       # deutsche Marker-Cluster
 │   ├── run_review_eval.py           # Scenario-Contract-Invarianten
 │   ├── bench.py                     # deterministische CPU-Benchmarks der Linter
@@ -60,7 +62,7 @@ humanizer-de/
 
 ## Wartungsregeln
 
-1. Halte `SKILL.md` bei höchstens 2.300 Wörtern. Neue Zusätze brauchen einen Tausch oder eine bewusst dokumentierte Anhebung.
+1. Halte `SKILL.md` bei höchstens 2.600 Wörtern. Neue Zusätze brauchen einen Tausch oder eine bewusst dokumentierte Anhebung.
 2. Schreibe `SKILL.md` als SOP: direkte Wenn/Dann-Regeln, keine Muster-Enzyklopädie.
 3. Ändere den Slow-Update-Block nur für stabile Ziel-, Sicherheits-, Modus- oder Verifikationsregeln.
 4. Lege neue Muster oder ausführliche Beispiele in `references/patterns.md`, nicht in `SKILL.md`.
@@ -150,7 +152,7 @@ Zusätzlich manuell prüfen:
 - `SKILL.md`, `README.md`, `WARP.md`, `references/patterns.md`, `references/decision-tables.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` und `agents/openai.yaml` bleiben synchron.
 - `references/patterns.md` enthält exakt die Muster 1-72 ohne Lücken.
 - `SKILL.md` verlinkt `references/patterns.md`, `references/decision-tables.md`, `references/qgir.md`, `references/evidence-ledger.md`, `references/register-profiles.md`, `references/de-naturalness.md`, `scripts/unicode_lint.py` und `scripts/rhythm_lint.py`.
-- Die installierte Kopie unter `~/.agents/skills/humanizer-de` oder dem lokalen Legacy-Pfad `~/.codex/skills/humanizer-de` wird erst nach grünen Tests synchronisiert.
+- Die installierte Kopie unter `~/.agents/skills/humanizer-dsb` oder dem lokalen Legacy-Pfad `~/.codex/skills/humanizer-dsb` wird erst nach grünen Tests synchronisiert.
 
 ## Release-Prozess
 
@@ -162,7 +164,7 @@ Bei jedem Version-Bump:
 2. `make verify` ausführen.
 3. Änderungen auf `main` bringen (direkter Push oder Pull Request) und den CI-Lauf auf `main` mit `gh run list` prüfen.
 4. Erst nach grüner CI Tag `vX.Y.Z` auf den neuesten Commit setzen und pushen.
-5. `make skill-bundle` ausführen und das GitHub Release aus dem Tag mit `dist/humanizer-de.zip` als Asset erstellen – Releases sind nach dem Anlegen versiegelt, das Asset muss beim `gh release create` dabei sein. Release Notes sollen die Changelog-Zeile konkretisieren, aber keinen breiteren Scope behaupten.
+5. `make skill-bundle` ausführen und das GitHub Release aus dem Tag mit `dist/humanizer-dsb.zip` als Asset erstellen – Releases sind nach dem Anlegen versiegelt, das Asset muss beim `gh release create` dabei sein. Release Notes sollen die Changelog-Zeile konkretisieren, aber keinen breiteren Scope behaupten.
 
 Patch-Releases ohne Nutzerwirkung dürfen nur im Changelog stehen. Minor-/Major-Releases und sichtbare Tool-, Skill- oder Workflow-Änderungen bekommen immer Git-Tag und GitHub Release.
 

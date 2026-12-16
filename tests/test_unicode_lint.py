@@ -24,7 +24,7 @@ class UnicodeLintTests(unittest.TestCase):
             ROOT / "SKILL.md",
             ROOT / "README.md",
             ROOT / "WARP.md",
-            ROOT / "skills" / "humanizer-de" / "SKILL.md",
+            ROOT / "skills" / "humanizer-dsb" / "SKILL.md",
             *sorted((ROOT / "references").glob("*.md")),
             *sorted((ROOT / "assets").glob("*.md")),
             ROOT / "docs" / "coverage-matrix.md",

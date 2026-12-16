@@ -2,6 +2,10 @@ FILE ?= README.md
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 LANGUAGETOOL ?= languagetool
 
+# FILE nie expandieren: Ein Dateiname wie 'a$(shell ...).md' würde sonst als Befehl laufen.
+unexport FILE
+lt: export LT_FILE := $(value FILE)
+
 .PHONY: test help lint eval-contracts verify bench detection-snapshot doctor doctor-full lt skill-bundle
 
 test:
@@ -27,6 +31,7 @@ lint:
 	$(PYTHON) scripts/evidence_lint.py --fixture tests/corpus/evidence > /dev/null
 	$(PYTHON) scripts/register_lint.py --fixture tests/corpus/register > /dev/null
 	$(PYTHON) scripts/german_pattern_lint.py --fixture tests/corpus/de-naturalness > /dev/null
+	$(PYTHON) scripts/datenschutz_lint.py --text "Der Bericht liegt vor." > /dev/null
 
 eval-contracts:
 	$(PYTHON) scripts/run_review_eval.py tests/scenarios > /dev/null
@@ -55,4 +60,4 @@ lt:
 		echo "languagetool nicht installiert — optional; siehe README — übersprungen"; \
 		exit 0; \
 	fi; \
-	"$(LANGUAGETOOL)" -l de-DE --json "$(FILE)"
+	"$(LANGUAGETOOL)" -l de-DE --json "$$LT_FILE"

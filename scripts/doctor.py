@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Diagnose the local Humanizer-DE installation without reading user text."""
+"""Diagnose the local Humanizer-DSB installation without reading user text."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +18,7 @@ SCRIPT_DIR = ROOT / "scripts"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from cli_output import CliInputError, print_json, print_text, text_for_stdout
+from cli_output import CliInputError, find_executable, print_json, print_text, text_for_stdout
 
 
 SUCCESS_STATUSES = {"ok", "available", "active"}
@@ -101,7 +100,7 @@ def is_bundle(root: Path) -> bool:
     scaffolding = (
         root / ".claude-plugin" / "plugin.json",
         root / ".codex-plugin" / "plugin.json",
-        root / "skills" / "humanizer-de" / "SKILL.md",
+        root / "skills" / "humanizer-dsb" / "SKILL.md",
     )
     return all(path.is_file() for path in runtime) and not any(
         path.is_file() for path in scaffolding
@@ -116,7 +115,7 @@ def package_checks(root: Path) -> tuple[list[dict[str, Any]], str | None]:
         root / "references" / "patterns.md",
     )
     if not bundle:
-        required_paths += (root / "skills" / "humanizer-de" / "SKILL.md",)
+        required_paths += (root / "skills" / "humanizer-dsb" / "SKILL.md",)
     missing = [path.relative_to(root).as_posix() for path in required_paths if not path.is_file()]
     version = skill_version(root / "SKILL.md")
     base_status = "ok" if not missing and version else "error"
@@ -148,7 +147,7 @@ def package_checks(root: Path) -> tuple[list[dict[str, Any]], str | None]:
                 data = read_json(path)
                 manifest_version = data.get("version")
                 versions[check_id] = manifest_version
-                status = "ok" if data.get("name") == "humanizer-de" and manifest_version else "error"
+                status = "ok" if data.get("name") == "humanizer-dsb" and manifest_version else "error"
                 checks.append(
                     check(check_id, label, status, required=True, version=manifest_version, path=str(path))
                 )
@@ -315,7 +314,7 @@ print(json.dumps(payload))
 
 
 def hunspell_checks() -> list[dict[str, Any]]:
-    binary = shutil.which("hunspell")
+    binary = find_executable("hunspell")
     if not binary:
         return [
             check("hunspell", "Hunspell", "missing", required=False),
@@ -378,11 +377,11 @@ def java_binary() -> str | None:
     for candidate in candidates:
         if candidate.is_file():
             return str(candidate)
-    return shutil.which("java")
+    return find_executable("java")
 
 
 def languagetool_checks() -> list[dict[str, Any]]:
-    binary = shutil.which("languagetool")
+    binary = find_executable("languagetool")
     lt_status = "missing"
     lt_version = None
     lt_detail = None
@@ -439,7 +438,7 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
     ok = all(item["status"] in SUCCESS_STATUSES for item in required_checks)
     full = ok and all(item["status"] in SUCCESS_STATUSES for item in optional_checks)
     return {
-        "name": "humanizer-de",
+        "name": "humanizer-dsb",
         "version": version,
         "ok": ok,
         "full": full,
@@ -450,7 +449,7 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
 
 
 def format_report(report: dict[str, Any]) -> str:
-    lines = ["Humanizer-DE Doctor", f"Version: {report.get('version') or 'unknown'}", ""]
+    lines = ["Humanizer-DSB Doctor", f"Version: {report.get('version') or 'unknown'}", ""]
     labels = [text_for_stdout(item["label"]) for item in report["checks"]]
     width = max((len(label) for label in labels), default=0)
     for item, label in zip(report["checks"], labels):
@@ -474,7 +473,7 @@ def format_report(report: dict[str, Any]) -> str:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Diagnose the local Humanizer-DE toolchain.")
+    parser = argparse.ArgumentParser(description="Diagnose the local Humanizer-DSB toolchain.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
     parser.add_argument(
         "--require-full",

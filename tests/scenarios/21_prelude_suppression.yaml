@@ -9,7 +9,7 @@
   "sample_outputs": [
     {
       "name": "prelude leaks into json",
-      "text": "Less machine. More voice.\n{\"ok\": true, \"findings\": []}",
+      "text": "Weniger Floskel. Mehr Klarheit.\n{\"ok\": true, \"findings\": []}",
       "expect_violations": ["branding_prelude_in_machine_output"]
     },
     {

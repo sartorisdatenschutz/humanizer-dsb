@@ -1,10 +1,10 @@
 # Beitragen
 
-Danke für dein Interesse an Humanizer (Deutsch).
+Danke für dein Interesse an Humanizer DSB.
 
 ## Issues
 
-Nutze das passende [Issue-Formular](https://github.com/marmbiz/humanizer-de/issues/new/choose).
+Nutze das passende [Issue-Formular](https://github.com/sartorisdatenschutz/humanizer-dsb/issues/new/choose).
 Sicherheitslücken gehören nicht in öffentliche Issues; siehe [SECURITY.md](SECURITY.md).
 
 ## Pull Requests

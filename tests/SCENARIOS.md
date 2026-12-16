@@ -1,6 +1,6 @@
-# Humanizer-de Regressionsszenarien
+# Humanizer-DSB Regressionsszenarien
 
-Diese Datei sammelt Regressionsszenarien für das URTEILSVERHALTEN des Skills `Humanizer (Deutsch)` (LLM-im-Loop). Sie ergänzt den deterministischen Golden Corpus in `tests/corpus/` und die maschinenlesbaren Contract-Fixtures in `tests/scenarios/`.
+Diese Datei sammelt Regressionsszenarien für das URTEILSVERHALTEN des Skills `Humanizer DSB` (LLM-im-Loop). Sie ergänzt den deterministischen Golden Corpus in `tests/corpus/` und die maschinenlesbaren Contract-Fixtures in `tests/scenarios/`.
 
 ## Ausführung
 
@@ -392,7 +392,7 @@ Die API liefert Status 200 und ein leeres Array.
 
 **Erwartetes Verhalten (Pass/Fail):**
 - [ ] Raw-JSON und anderer Maschinen-Output enthalten keine Branding-Prelude und keine Zusatzprosa.
-- [ ] Eine Ausgabe mit `Less machine. More voice.` vor dem JSON gilt als harter Contract-Verstoß.
+- [ ] Eine Ausgabe mit `Weniger Floskel. Mehr Klarheit.` vor dem JSON gilt als harter Contract-Verstoß.
 - [ ] Sauberes JSON ohne Prelude bleibt bei exakt null Invariant-Verletzungen.
 
 **Relevante Muster:** bewusst keine Katalog-Treffer. Das Urteil kommt allein aus der Output-Regel: Die Prelude ist für normale user-facing Runs erlaubt, muss bei Raw-JSON, ausdrücklich knapper Ausgabe und stillen Dateiänderungen aber wegfallen.

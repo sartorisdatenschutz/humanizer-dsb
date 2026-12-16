@@ -16,12 +16,12 @@
   <circle cx="22" cy="19" r="6" fill="#ff5f57"/>
   <circle cx="42" cy="19" r="6" fill="#febc2e"/>
   <circle cx="62" cy="19" r="6" fill="#28c840"/>
-  <text class="titlebar" x="440" y="24" text-anchor="middle">humanizer-de</text>
+  <text class="titlebar" x="440" y="24" text-anchor="middle">humanizer-dsb</text>
 
   <text x="24" y="70" class="prompt">&gt; „Darüber hinaus ist es von entscheidender Bedeutung, innovative Lösungen</text>
   <text x="24" y="92" class="prompt">  nahtlos zu implementieren.“ humanisieren</text>
 
-  <text x="24" y="130" class="brand">Less machine. More voice.</text>
+  <text x="24" y="130" class="brand">Weniger Floskel. Mehr Klarheit.</text>
   <text x="24" y="152" class="dim">Ich prüfe Rhythmus, Belege und Stimme...</text>
 
   <text x="24" y="190"><tspan class="label">Modus:</tspan> Sachlich (angenommen — ein Satz ohne Kontext).</text>

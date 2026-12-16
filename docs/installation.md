@@ -32,11 +32,11 @@ Wenn du eine KI mit der Installation beauftragst, gelten zusätzlich die
 Dieser Befehl läuft im Terminal:
 
 ```bash
-codex plugin marketplace add marmbiz/humanizer-de
+codex plugin marketplace add sartorisdatenschutz/humanizer-dsb
 ```
 
-Danach in Codex `/plugins` öffnen, den Marketplace **Humanizer DE** auswählen und
-`humanizer-de` installieren. Anschließend eine neue Codex-Sitzung starten, denn erst dort stehen die
+Danach in Codex `/plugins` öffnen, den Marketplace **Humanizer DSB** auswählen und
+`humanizer-dsb` installieren. Anschließend eine neue Codex-Sitzung starten, denn erst dort stehen die
 mitgelieferten Skills zur Verfügung. Das entspricht dem aktuellen
 [Codex-Plugin-Ablauf](https://learn.chatgpt.com/docs/plugins).
 
@@ -45,12 +45,12 @@ mitgelieferten Skills zur Verfügung. Das entspricht dem aktuellen
 Diese Befehle werden in einer laufenden Claude-Code-Sitzung eingegeben (Slash-Commands), nicht im Terminal.
 
 ```bash
-/plugin marketplace add https://github.com/marmbiz/humanizer-de.git
-/plugin install humanizer-de@humanizer-de
+/plugin marketplace add https://github.com/sartorisdatenschutz/humanizer-dsb.git
+/plugin install humanizer-dsb@humanizer-dsb
 ```
 
 Die HTTPS-Adresse benötigt keinen GitHub-SSH-Schlüssel. Falls die Kurzform
-`marmbiz/humanizer-de` mit `Permission denied (publickey)` scheitert, verwende die
+`sartorisdatenschutz/humanizer-dsb` mit `Permission denied (publickey)` scheitert, verwende die
 vollständige Adresse oben.
 
 Der erste Befehl fügt nur den Marketplace hinzu, der zweite installiert den Humanizer. Danach
@@ -67,22 +67,17 @@ anderen: Unter **Einstellungen → Capabilities** muss „Code execution and fil
 eingeschaltet sein. In Free-, Pro- und Max-Konten ist das nicht voreingestellt, und solange
 es fehlt, erscheint der Skills-Bereich gar nicht erst.
 
-Steht der Schalter, führt der Weg über **Customize → Skills → Add → Upload a skill**. Das
-fertige Paket liegt als
-[`humanizer-de.zip`](https://github.com/marmbiz/humanizer-de/releases/latest/download/humanizer-de.zip)
-am jeweils neuesten Release. Nach dem Hochladen prüft Anthropic das Archiv ein bis zwei
-Minuten lang, danach steht der Skill bereit. Der Präzisionspfad liegt als Code im Archiv,
-bleibt ohne spaCy und Sprachmodell aber inaktiv; alles Übrige arbeitet wie in Claude Code.
-Der ganze Weg, vom Skills-Menü bis zum fertigen Upload, in elf Sekunden:
-
-https://github.com/user-attachments/assets/c567f29e-f37b-4323-b308-f04276eb9081
+Steht der Schalter, führt der Weg über **Customize → Skills → Add → Upload a skill**. Das Paket
+baust du im lokalen Klon mit `python scripts/build_skill_bundle.py`; es liegt danach unter
+`dist/humanizer-dsb.zip`. Der Präzisionspfad liegt als Code im Archiv, bleibt ohne spaCy und
+Sprachmodell aber inaktiv.
 
 Für ein Update dient der Punkt „Replace“ im
 Menü des Skills; er ersetzt die vorhandene Fassung, statt eine zweite danebenzustellen.
 Hochgeladene Dateien liegen schreibgeschützt, korrigierte Fassungen kommen deshalb als neue
 Datei zurück.
 
-Was im Archiv steckt, lässt sich nachrechnen. Es enthält 27 Textdateien: die Anleitung,
+Was im Archiv steckt, lässt sich nachrechnen. Es enthält 29 Textdateien: die Anleitung,
 den Musterkatalog samt Referenztexten, die Prüfskripte sowie Lizenz und Herkunftsnachweis.
 Nichts davon ist eine Binärdatei, und kein Skript installiert etwas nach oder öffnet eine
 Netzverbindung. Gebündelt wird nur, was der Skill selbst aufruft; Entwicklungswerkzeuge des
@@ -93,13 +88,12 @@ Werkzeuge liegen dem Archiv nicht bei. Weil das Paket aus einer festen Dateilist
 und Zeitstempel wie Metadaten gesetzt sind, ergibt derselbe Stand dasselbe Archiv.
 
 ```bash
-git clone --depth 1 https://github.com/marmbiz/humanizer-de.git && cd humanizer-de
+git clone --depth 1 https://github.com/sartorisdatenschutz/humanizer-dsb.git && cd humanizer-dsb
 make skill-bundle
 ```
 
-Der Befehl gibt die SHA-256-Summe aus. Stimmt sie mit der Angabe im Release überein, steckt
-im heruntergeladenen Archiv genau der Code, der öffentlich im Repository liegt. Veröffentlichte
-Releases sind bei GitHub versiegelt, ihre Dateien lassen sich nachträglich nicht austauschen.
+Der Befehl gibt die SHA-256-Summe aus. Damit lässt sich ein weitergegebenes Archiv mit dem Stand
+im Repository vergleichen.
 
 ## Was dabei installiert wird
 
@@ -119,33 +113,33 @@ verwalten möchtest. `main` enthält den aktuellen Projektstand und kann kleine 
 letzten Release enthalten:
 
 ```bash
-git clone https://github.com/marmbiz/humanizer-de.git
+git clone https://github.com/sartorisdatenschutz/humanizer-dsb.git
 ```
 
 Für eine feste Release-Version stattdessen den gewünschten Tag einsetzen:
 
 ```bash
-git clone --branch vX.Y.Z --depth 1 https://github.com/marmbiz/humanizer-de.git
+git clone --branch vX.Y.Z --depth 1 https://github.com/sartorisdatenschutz/humanizer-dsb.git
 ```
 
 Die folgenden Befehle laufen in dem Verzeichnis, in dem geklont wurde – also **oberhalb** von
-`humanizer-de/`, nicht darin.
+`humanizer-dsb/`, nicht darin.
 
 ### Codex-Skill ohne Plugin
 
 Persönliche Codex-Skills gehören bei Neuinstallationen nach
-`~/.agents/skills/humanizer-de/`:
+`~/.agents/skills/humanizer-dsb/`:
 
 ```bash
 mkdir -p ~/.agents/skills
-cp -R ./humanizer-de ~/.agents/skills/humanizer-de
+cp -R ./humanizer-dsb ~/.agents/skills/humanizer-dsb
 ```
 
 Alternativ als Symlink:
 
 ```bash
 mkdir -p ~/.agents/skills
-ln -s "$(pwd)/humanizer-de" ~/.agents/skills/humanizer-de
+ln -s "$(pwd)/humanizer-dsb" ~/.agents/skills/humanizer-dsb
 ```
 
 `~/.codex/skills/` ist nur ein Legacy-Pfad für bestehende ältere Installationen und kein Ziel für
@@ -156,7 +150,7 @@ nicht, eine neue Sitzung starten oder Codex einmal neu starten.
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -R ./humanizer-de ~/.claude/skills/humanizer-de
+cp -R ./humanizer-dsb ~/.claude/skills/humanizer-dsb
 ```
 
 Claude Code erkennt Änderungen in einem bereits vorhandenen persönlichen Skill-Ordner live. Wurde
@@ -171,7 +165,7 @@ findet den Skill in Cursor also bereits. Alternativ ausdrücklich für Cursor:
 
 ```bash
 mkdir -p ~/.cursor/skills
-cp -R ./humanizer-de ~/.cursor/skills/humanizer-de
+cp -R ./humanizer-dsb ~/.cursor/skills/humanizer-dsb
 ```
 
 Projektbezogen liest Cursor zusätzlich `.cursor/skills/` und `.agents/skills/` im Projektordner;
@@ -197,10 +191,10 @@ In dieser Sitzung anschließend diesen Prompt eingeben:
 
 ```text
 Humanisiere diesen Text im Modus Sachlich:
-In der heutigen dynamischen Landschaft ist es entscheidend, innovative Lösungen nahtlos zu implementieren.
+In Zeiten der Digitalisierung wird Datenschutz immer wichtiger. Mit unserer Lösung sind Sie garantiert rechtssicher.
 ```
 
-Erwartung: Die Antwort beginnt mit „Less machine. More voice.“, nennt den Modus und bearbeitet nur
+Erwartung: Die Antwort beginnt mit „Weniger Floskel. Mehr Klarheit.“, nennt den Modus und bearbeitet nur
 die auffälligen Stellen. Dieser kurze Funktionstest ist für die Installation aussagekräftiger als
 die Entwickler-Testsuite.
 
@@ -219,7 +213,7 @@ Die deterministischen Prüfskripte laufen auch ohne installierten Skill – zwei
 Python 3.10 oder neuer genügt, keine Zusatzpakete:
 
 ```bash
-git clone --depth 1 https://github.com/marmbiz/humanizer-de.git && cd humanizer-de
+git clone --depth 1 https://github.com/sartorisdatenschutz/humanizer-dsb.git && cd humanizer-dsb
 python3 scripts/humanizer_audit.py --file tests/corpus/case_01_input.md --mode sachlich --format md
 ```
 
@@ -235,8 +229,8 @@ Das testet die Messwerkzeuge. Die eigentliche Überarbeitung übernimmt der Skil
    besonderem Installationsort nachfragen. Eine ausdrückliche Bitte um Rückfrage hat Vorrang.
 3. **Keine Zusatzsoftware ohne Zustimmung:** Python, spaCy, Click, Sprachmodelle, Hunspell,
    LanguageTool und Java niemals still mitinstallieren.
-4. **Aktuelle Pfade verwenden:** Codex: `$HOME/.agents/skills/humanizer-de/`; Claude Code:
-   `$HOME/.claude/skills/humanizer-de/`; `$HOME/.codex/skills/` nur als Legacy-Bestand.
+4. **Aktuelle Pfade verwenden:** Codex: `$HOME/.agents/skills/humanizer-dsb/`; Claude Code:
+   `$HOME/.claude/skills/humanizer-dsb/`; `$HOME/.codex/skills/` nur als Legacy-Bestand.
 5. **Quelle und Version belegen:** Plugin-Version, Release-Tag und `main` nicht vermischen.
 6. **Abschluss klar berichten:** Was wurde kopiert, was nicht installiert, welche Quelle wurde
    verwendet und wie prüft der Nutzer die Aktivierung?

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report German naturalness pattern clusters for Humanizer-de."""
+"""Report German naturalness pattern clusters for Humanizer-DSB."""
 
 from __future__ import annotations
 

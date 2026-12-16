@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report Humanizer-de rhythm suspicions, not findings.
+"""Report Humanizer-DSB rhythm suspicions, not findings.
 
 The script measures deterministic rhythm and burstiness signals for patterns
 4, 54, 55, and 61. It deliberately returns suspicions only: cluster logic,
@@ -227,6 +227,19 @@ ABBREVIATIONS = (
     "gem.",
     "Jg.",
     "Urt.",
+    "UAbs.",
+    "Unterabs.",
+    "Halbs.",
+    "Hs.",
+    "Nrn.",
+    "ErwG.",
+    "Rs.",
+    "i. V. m.",
+    "i. S. d.",
+    "i.S.d.",
+    "m. w. N.",
+    "m.w.N.",
+    "Rspr.",
 )
 
 MONTHS = (
@@ -699,7 +712,7 @@ def analyze(text: str, file: str | None = None, scope: str = "user_text", mode: 
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Measure Humanizer-de rhythm and burstiness signals.")
+    parser = argparse.ArgumentParser(description="Measure Humanizer-DSB rhythm and burstiness signals.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--file", type=Path, help="UTF-8 text file to analyze.")
     source.add_argument("--text", help="Text to analyze. Intended for smoke tests.")

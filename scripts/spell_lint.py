@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +14,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from cli_output import handle_cli_input_errors, print_json, read_user_text, require_file, resolve_exit_code
+from cli_output import find_executable, handle_cli_input_errors, print_json, read_user_text, require_file, resolve_exit_code
 
 
 DICTIONARY = "de_DE"
@@ -24,7 +23,10 @@ WORD_RE = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*", re.UNICODE)
 
 
 def run_hunspell(text: str, binary: str | None = None) -> subprocess.CompletedProcess[str]:
-    command = [binary or "hunspell", "-d", DICTIONARY, "-l"]
+    binary = binary or find_executable("hunspell")
+    if binary is None:
+        raise FileNotFoundError("hunspell not found")
+    command = [binary, "-d", DICTIONARY, "-l"]
     return subprocess.run(
         command,
         input=text,
@@ -37,7 +39,7 @@ def run_hunspell(text: str, binary: str | None = None) -> subprocess.CompletedPr
 
 
 def availability_reason() -> str | None:
-    binary = shutil.which("hunspell")
+    binary = find_executable("hunspell")
     if binary is None:
         return "hunspell_missing"
 

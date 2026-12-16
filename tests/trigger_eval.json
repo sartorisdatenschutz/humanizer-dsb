@@ -9,7 +9,9 @@
     "Korrigiere die Kommas und glätte zugleich den mechanischen Rhythmus dieses Entwurfs.",
     "Prüfe diesen Text nach der Übersetzung auf deutsches Register und KI-Muster.",
     "Überarbeite nur die betroffenen Stellen in meinem Text.",
-    "Wirkt dieser fertige deutsche Text zu glatt oder mechanisch?"
+    "Wirkt dieser fertige deutsche Text zu glatt oder mechanisch?",
+    "Überarbeite meinen Datenschutz-Newsletter, die DSGVO-Fundstellen müssen bleiben.",
+    "Prüfe diese Datenschutzerklärung auf KI-Floskeln, ändere nichts."
   ],
   "should_not_trigger": [
     "Schreibe einen Blogartikel von Grund auf.",
@@ -21,6 +23,8 @@
     "Generiere zehn LinkedIn-Posts aus diesen Stichpunkten.",
     "Schreibe den angefangenen Artikel inhaltlich weiter.",
     "Schreibe ein Bewerbungsschreiben ohne vorhandenen Entwurf.",
-    "Erkläre mir diese deutsche Grammatikregel."
+    "Erkläre mir diese deutsche Grammatikregel.",
+    "Erstelle eine Datenschutzerklärung für meinen Onlineshop.",
+    "Ist diese Verarbeitung nach Art. 6 DSGVO zulässig?"
   ]
 }

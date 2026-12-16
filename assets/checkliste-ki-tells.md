@@ -42,8 +42,8 @@ sind keine KI-Tells. Wer nur ein einzelnes Signal findet, hat nichts gefunden.
 Automatisch prüfen lässt sich das im geklonten Repository mit dem Sammelcheck:
 
 ```bash
-python3 scripts/humanizer_audit.py --file text.md --mode sachlich
+python -X utf8 scripts/humanizer_audit.py --file text.md --mode sachlich
 ```
 
-Teil von [humanizer-de](https://github.com/marmbiz/humanizer-de), dem deutschen
+Teil von [humanizer-dsb](https://github.com/sartorisdatenschutz/humanizer-dsb), dem deutschen
 Stil-Editor für Claude Code und Codex.

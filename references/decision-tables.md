@@ -1,6 +1,6 @@
-# Humanizer-de Decision Tables
+# Humanizer-DSB Decision Tables
 
-Nutze diese Tabellen vor `references/patterns.md`, wenn Befunde überlappen. Sie sind die verbindliche Kurzlogik für v5.28.4.
+Nutze diese Tabellen vor `references/patterns.md`, wenn Befunde überlappen. Sie sind die verbindliche Kurzlogik für v1.0.0.
 
 ## QGIR: Moduswahl
 

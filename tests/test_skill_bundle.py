@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_skill_bundle.py"
-BUNDLE_NAME = "humanizer-de"
+BUNDLE_NAME = "humanizer-dsb"
 
 
 def read_utf8(path: Path) -> str:

@@ -1,25 +1,34 @@
 # Sicherheitsrichtlinie
 
-## Unterstützte Versionen
-
-Sicherheitskorrekturen werden für die aktuelle veröffentlichte Version bereitgestellt.
-Die neueste Version steht unter [Releases](https://github.com/marmbiz/humanizer-de/releases).
-
 ## Sicherheitslücke melden
 
-Bitte keine Sicherheitslücke in einem öffentlichen Issue veröffentlichen.
-Nutze bevorzugt GitHubs Formular
-[Report a vulnerability](https://github.com/marmbiz/humanizer-de/security/advisories/new).
-Alternativ erreichst du den
-Maintainer unter [info@martin-moeller.biz](mailto:info@martin-moeller.biz).
+Bitte keine Sicherheitslücke in einem öffentlichen Issue veröffentlichen. Nutze GitHubs Formular
+[Report a vulnerability](https://github.com/sartorisdatenschutz/humanizer-dsb/security/advisories/new).
+Das Formular steht nur bereit, wenn „Private vulnerability reporting“ im Repository aktiviert ist.
 
-Beschreibe nach Möglichkeit die betroffene Version, das beobachtete Verhalten, die
-Auswirkungen und die kleinsten Schritte zur Reproduktion. Der Empfang wird in der Regel
-innerhalb von sieben Tagen bestätigt. Weitere Rückmeldungen folgen, sobald sich die
-Einschätzung oder der Bearbeitungsstand ändert.
+Beschreibe die betroffene Version, das Verhalten, die Auswirkungen und die kleinsten Schritte zur
+Reproduktion. Füge keine echten Personen- oder Kundendaten bei. Lücken, die auch das Original
+betreffen, sollten zusätzlich an [humanizer-de](https://github.com/marmbiz/humanizer-de/security) gehen.
 
-## Umfang
+## Prüfung vom 17. Dezember 2026
 
-Sicherheitsrelevant sind insbesondere die mitgelieferten Python-Skripte, Dateioperationen,
-Plugin-Manifeste und Installationswege für Claude Code und Codex. Allgemeine Qualitäts- oder
-Erkennungsfehler ohne Sicherheitsauswirkung gehören in ein öffentliches Issue.
+Geprüft wurden alle Python-Skripte, Workflows, Manifeste, das Makefile, SVG-Dateien, versteckte
+Unicode-Zeichen und die Skill-Anweisungen auf Basis von humanizer-de 5.28.4. Gefunden wurde kein
+Schadcode, kein `eval`/`exec`, kein `shell=True` und kein Netzwerkzugriff der Prüfskripte.
+
+| Schwere | Befund | Stand in 1.0.0 |
+|---|---|---|
+| Hoch | Unter Windows suchte `shutil.which` auch im aktuellen Ordner. Eine Datei `hunspell.bat` neben dem geprüften Text wurde ausgeführt. | Behoben: Suche nur in absoluten `PATH`-Einträgen |
+| Mittel | Der Skill gab `Bash`, `Write` und `Edit` pauschal vorab frei, obwohl er fremde Texte verarbeitet. | Behoben: nur Lesewerkzeuge vorab frei |
+| Mittel | `make lt FILE=…` wertete Make- und Shell-Syntax im Dateinamen aus. | Behoben: Name geht wörtlich über die Umgebung |
+| Mittel | Der Faktenschutz übersah geänderte Buchstaben und Gesetze in Artikel-Zitaten und abgeschwächte Pflichten. | Behoben: Norm-Anker und `obligation_weakened` |
+| Niedrig | Präparierte Texte ab etwa 50 Kilobyte blockierten den Sammelcheck. | Behoben für die gefundenen Fälle |
+| Niedrig | GitHub Actions waren nur über verschiebbare Tags eingebunden. | Behoben: Commit-Hashes, `persist-credentials: false` |
+
+Bekannte Restrisiken:
+
+- Der Two-Pass-Runner sendet Text an ein Modell und speichert Klartextkopien im Ausgabeordner.
+- `verify_changes.py` kann bei langen, stark repetitiven und geänderten Texten sehr lange rechnen.
+- Schutz vor Anweisungen in fremden Texten (Prompt Injection) ist eine Regel für das Modell, keine
+  technische Sperre. Die Freigabeabfragen deiner Umgebung bleiben deshalb wichtig.
+- `requirements-precise.txt` pinnt Versionen, aber nur das Sprachmodell zusätzlich per Hash.

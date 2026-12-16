@@ -54,6 +54,27 @@ def read_user_text(path: Path) -> str:
         raise CliInputError(f"{path}: cannot read file: {reason}") from error
 
 
+def find_executable(name: str) -> str | None:
+    """Resolve an optional tool from absolute PATH entries only.
+
+    ``shutil.which`` also searches the current directory on Windows. Audits often run
+    inside folders with third-party documents, so a planted ``hunspell.bat`` next to the
+    text would be executed. Empty and relative PATH entries are skipped for the same reason.
+    """
+    suffixes = [""]
+    if os.name == "nt":
+        suffixes = [ext for ext in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if ext]
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        directory = entry.strip('"')
+        if not directory or not os.path.isabs(directory):
+            continue
+        for suffix in suffixes:
+            candidate = os.path.join(directory, name + suffix)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
 def atomic_write_text(path: Path, text: str, *, newline: str | None = None) -> None:
     if path.is_symlink():
         raise CliInputError(f"{path}: refusing to replace symlink")

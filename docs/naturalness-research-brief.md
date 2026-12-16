@@ -4,14 +4,14 @@ Status: P0 research safeguard. This file defines how research claims are allowed
 
 ## Scope
 
-The Humanizer (Deutsch) audit optimizes German text quality: naturalness, precision, reader guidance, register fidelity, meaning preservation, and substance. It does not optimize for AI-detector evasion, deceptive authorship claims, or synthetic "more human" noise.
+The Humanizer DSB audit optimizes German text quality: naturalness, precision, reader guidance, register fidelity, meaning preservation, and substance. It does not optimize for AI-detector evasion, deceptive authorship claims, or synthetic "more human" noise.
 
 ## Claim Classes
 
 | Claim class | Use in docs | Required evidence |
 |---|---|---|
 | External evidence | Findings about research, best practices, detector limits, plain language, stylometry, readability, or German text simplification | Named source, link or bibliographic anchor, checked date, and a short note on applicability to German text |
-| Repo heuristic | Humanizer-de rule, pattern, decision table, or scenario expectation | Repo file path and rationale; do not present as externally validated research |
+| Repo heuristic | Humanizer-DSB rule, pattern, decision table, or scenario expectation | Repo file path and rationale; do not present as externally validated research |
 | Operational guardrail | Instruction that protects evidence, register, meaning, or proportional edits | Repo file path, test/scenario if available, and failure mode |
 | Open question | Plausible improvement without enough evidence | Mark as hypothesis; do not promote to roadmap blocker without validation |
 
@@ -40,7 +40,7 @@ Use this table before adding research-backed claims to the audit docs.
 
 ## Repo Heuristic Boundaries
 
-The following are internal Humanizer-de heuristics unless separately sourced:
+The following are internal Humanizer-DSB heuristics unless separately sourced:
 
 - The 72-pattern catalog in `references/patterns.md`.
 - Overlap and mode logic in `references/decision-tables.md`.
@@ -78,4 +78,4 @@ Rejected as unsafe defaults:
 
 Every artifact created from this research brief should include the same boundary:
 
-> Humanizer-de improves German text quality and reduces generic LLM prose patterns. It must not be used to fabricate experience, hide authorship, evade detectors, or weaken factual precision for a more "human" surface.
+> Humanizer-DSB improves German text quality and reduces generic LLM prose patterns. It must not be used to fabricate experience, hide authorship, evade detectors, or weaken factual precision for a more "human" surface.

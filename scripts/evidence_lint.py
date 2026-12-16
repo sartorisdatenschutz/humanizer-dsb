@@ -27,8 +27,50 @@ from cli_output import (
 )
 
 
-LEDGER_SCHEMA_VERSION = 2
+# 3: norm anchors cover Art./ErwG, full subdivisions, statute names and case numbers.
+LEDGER_SCHEMA_VERSION = 3
 LEGACY_LEDGER_SCHEMA_VERSIONS = {1}
+
+# Subdivisions of a norm citation. Only lit./Buchst. take letters, so "Absatz in" stays prose.
+NORM_UNIT_PATTERN = (
+    r"(?:,?\s*(?:"
+    r"(?:Abs\.|Absatz(?:es)?|UAbs\.|Unterabs\.|Unterabsatz|S\.|Satz|Nr\.|Nrn\.|Nummer|Alt\.|Alternative"
+    r"|Hs\.|Halbs\.|Halbsatz|Ziff\.|Ziffer)\s*\d+[a-z]?\b"
+    r"|(?:lit\.|Buchst\.|Buchstaben?)\s*[a-z]{1,2}\b(?:\s*(?:,|und|oder|bis|[-–])\s*[a-z]\b(?!\.))*"
+    r"|ff?\.(?!\w)"
+    r"))*"
+)
+NORM_STATUTE_PATTERN = (
+    r"(?:\s*(?:der\s+|des\s+)?(?:DS-?GVO|GDPR|BDSG|LDSG|BayDSG|HDSIG|DSG\s+NRW|KDG|DSG-EKD|TDDDG|TTDSG|TMG|DDG|TKG"
+    r"|KI-VO|KI-Verordnung|AI\s+Act|NIS-?2(?:-Richtlinie)?|BSIG|DORA|HinSchG|GeschGehG|BetrVG|AGG|AO|HGB|BGB|StGB"
+    r"|StPO|UWG|UrhG|KUG|GRCh|GG|AEUV|EUV|SGB\s+[IVX]+)(?!\w))?"
+)
+NORM_RE = re.compile(
+    r"(?:§+\s*\d+[a-zA-Z]*"
+    r"|\b(?:Art\.|Artikel[sn]?)\s*\d+[a-z]?\b"
+    r"|\b(?:ErwG\.?|EG|Erwägungsgr(?:und|undes|ünde))\s*\d+\b)"
+    + NORM_UNIT_PATTERN
+    + NORM_STATUTE_PATTERN
+    + r"|\bECLI:[A-Z]{2}:[A-Z0-9]+:\d{4}:[A-Z0-9.]+\b"
+    r"|\b[CT][-‑]\d+/\d{2}(?:\s+P\b)?"
+    r"|\b(?:[IVX]+|\d+)\s+[A-Z][A-Za-z]{0,4}(?:\s*\([A-Za-z]+\))?\s+\d+/\d{2}\b"
+)
+# Long and short spellings of one citation are the same anchor, not a drift.
+NORM_KEY_REPLACEMENTS = (
+    (re.compile(r"\bArtikel[sn]?"), "Art."),
+    (re.compile(r"\b(?:ErwG\.?|EG|Erwägungsgr(?:undes|und|ünde))(?=\s*\d)"), "ErwG"),
+    (re.compile(r"\b(?:Unterabsatz|Unterabs\.)"), "UAbs."),
+    (re.compile(r"\bAbsatz(?:es)?"), "Abs."),
+    (re.compile(r"\b(?:Halbsatz|Halbs\.)"), "Hs."),
+    (re.compile(r"\bSatz"), "S."),
+    (re.compile(r"\b(?:Nummer|Nrn\.)"), "Nr."),
+    (re.compile(r"\bZiffer"), "Ziff."),
+    (re.compile(r"\bAlternative"), "Alt."),
+    (re.compile(r"\b(?:Buchstaben?|Buchst\.)"), "lit."),
+    (re.compile(r"\bDS-GVO"), "DSGVO"),
+    (re.compile(r"\b(?:der|des)\s+"), ""),
+    (re.compile(r"[\s,]+"), ""),
+)
 
 ANCHOR_PATTERNS = {
     "number": re.compile(
@@ -45,7 +87,7 @@ ANCHOR_PATTERNS = {
     ),
     "url": re.compile(r"https?://[^\s<>)]+"),
     "doi": re.compile(r"\b(?:doi:\s*)?10\.\d{4,9}/[-._;()/:A-Za-z0-9]+\b", re.IGNORECASE),
-    "paragraph": re.compile(r"§+\s*\d+[a-zA-Z]*(?:\s*Abs\.\s*\d+)?"),
+    "paragraph": NORM_RE,
     "code": re.compile(r"`[^`\r\n]+`"),
 }
 
@@ -121,6 +163,18 @@ AUTHORITY_MARKERS = {
         "ich vermute",
         "ich glaube",
     },
+}
+# Normative wording that stylistic smoothing tends to soften ("muss" -> "sollte",
+# "unverzüglich" -> "zeitnah"). Counted per class, because a text can contain several duties.
+OBLIGATION_PATTERNS = {
+    "muss/müssen": re.compile(r"\b(?:muss|muß|müssen|muessen|müsse|müsste[n]?)\b", re.IGNORECASE),
+    "verpflichtet": re.compile(r"\b(?:verpflichte\w*|verpflichtung\w*|pflicht)\b", re.IGNORECASE),
+    "nicht dürfen": re.compile(
+        r"\b(?:darf|dürfen|duerfen)\b[^.!?\r\n]{0,80}?\b(?:nicht|nur|kein\w*)\b", re.IGNORECASE
+    ),
+    "unzulässig/verboten": re.compile(r"\b(?:unzulässig\w*|unzulaessig\w*|verboten\w*|untersagt\w*)\b", re.IGNORECASE),
+    "unverzüglich": re.compile(r"\b(?:unverzüglich\w*|unverzueglich\w*)\b", re.IGNORECASE),
+    "erforderlich": re.compile(r"\berforderlich\w*\b", re.IGNORECASE),
 }
 DIRECTION_MARKERS = {
     "increase": {
@@ -218,6 +272,21 @@ def number_key(value: str) -> str:
     normalized = normalize(value).casefold()
     normalized = re.sub(r"\s*(?:%|prozent)$", " %", normalized)
     return re.sub(r"\s*(?:€|euro|eur)$", " euro", normalized)
+
+
+def norm_key(value: str) -> str:
+    normalized = normalize(value)
+    for pattern, replacement in NORM_KEY_REPLACEMENTS:
+        normalized = pattern.sub(replacement, normalized)
+    return normalized
+
+
+def weakened_obligations(before: str, after: str) -> list[str]:
+    return [
+        label
+        for label, pattern in OBLIGATION_PATTERNS.items()
+        if len(pattern.findall(after)) < len(pattern.findall(before))
+    ]
 
 
 def token_in_named_entity(doc: object, start: int, end: int) -> bool:
@@ -352,11 +421,12 @@ def add_anchor_findings(
             after_keys = {name_key(value) for value in after_anchors.get(kind, set())}
             removed = {value for value in before_anchors.get(kind, set()) if name_key(value) not in after_keys}
             added = {value for value in after_anchors.get(kind, set()) if name_key(value) not in before_keys}
-        elif kind == "number":
-            before_keys = {number_key(value) for value in before_anchors.get(kind, set())}
-            after_keys = {number_key(value) for value in after_anchors.get(kind, set())}
-            removed = {value for value in before_anchors.get(kind, set()) if number_key(value) not in after_keys}
-            added = {value for value in after_anchors.get(kind, set()) if number_key(value) not in before_keys}
+        elif kind in {"number", "paragraph"}:
+            key = number_key if kind == "number" else norm_key
+            before_keys = {key(value) for value in before_anchors.get(kind, set())}
+            after_keys = {key(value) for value in after_anchors.get(kind, set())}
+            removed = {value for value in before_anchors.get(kind, set()) if key(value) not in after_keys}
+            added = {value for value in after_anchors.get(kind, set()) if key(value) not in before_keys}
         else:
             removed = before_anchors.get(kind, set()) - after_anchors.get(kind, set())
             added = after_anchors.get(kind, set()) - before_anchors.get(kind, set())
@@ -393,6 +463,16 @@ def lint(before: str, after: str, precise: bool = False) -> list[dict]:
         add_finding(findings, "blocker", "authority_strengthened", "Authority marker was strengthened.", list(stronger))
     if weaker_removed and after_auth["strong"]:
         add_finding(findings, "warning", "hedge_removed", "Hedging may have been removed.", list(weaker_removed))
+
+    weakened = weakened_obligations(before, after)
+    if weakened:
+        add_finding(
+            findings,
+            "warning",
+            "obligation_weakened",
+            "Normative wording occurs less often than before; check that no duty was softened.",
+            weakened,
+        )
 
     before_direction = direction_profile(before)
     after_direction = direction_profile(after)

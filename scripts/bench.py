@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run dev-only CPU benchmarks for the Humanizer-de linters."""
+"""Run dev-only CPU benchmarks for the Humanizer-DSB linters."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ HEADINGS = (
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run deterministic Humanizer-de CPU benchmarks.")
+    parser = argparse.ArgumentParser(description="Run deterministic Humanizer-DSB CPU benchmarks.")
     parser.add_argument("--check", action="store_true", help="Compare results with tests/bench_baseline.json.")
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE, help="Baseline JSON for --check.")
     parser.add_argument("--sizes", type=int, nargs="+", default=list(DEFAULT_SIZES_KB), help="Benchmark sizes in KB.")

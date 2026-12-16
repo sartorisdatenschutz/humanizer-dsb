@@ -52,7 +52,7 @@ class HumanizerAuditTests(unittest.TestCase):
         self.assertEqual(report["offset_unit"], "unicode_codepoint")
         self.assertFalse(report["ok"])
         self.assertEqual(set(report["summary"]), {"rhythm", "preflight", "counts"})
-        self.assertEqual(set(report["summary"]["counts"]), {"unicode", "rhythm", "german_pattern", "register"})
+        self.assertEqual(set(report["summary"]["counts"]), {"unicode", "rhythm", "german_pattern", "register", "datenschutz"})
         self.assertEqual(report["summary"]["counts"]["unicode"], 4)
         for key in humanizer_audit.RHYTHM_KEYS:
             self.assertIn(key, report["summary"]["rhythm"])
@@ -153,7 +153,7 @@ class HumanizerAuditTests(unittest.TestCase):
             {"file", "mode", "offset_unit", "ok", "summary", "style_profile", "findings"},
         )
         self.assertEqual(set(report["summary"]), {"rhythm", "preflight", "counts"})
-        self.assertEqual(set(report["summary"]["counts"]), {"unicode", "rhythm", "german_pattern", "register"})
+        self.assertEqual(set(report["summary"]["counts"]), {"unicode", "rhythm", "german_pattern", "register", "datenschutz"})
         self.assertNotIn("precise", report["summary"])
         self.assertNotIn("syntax", report)
 

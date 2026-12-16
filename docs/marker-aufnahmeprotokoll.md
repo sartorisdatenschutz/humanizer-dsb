@@ -221,7 +221,7 @@ Release mehr verwenden:
 
 ```bash
 make skill-bundle
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <notes> --target main dist/humanizer-de.zip
+gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <notes> --target main dist/humanizer-dsb.zip
 ```
 
 `.claude-plugin/marketplace.json` führt bewusst keine Version: Steht sie an beiden Stellen,
@@ -569,3 +569,18 @@ Versehen.
   Hinweis und keinen Auto-Rewrite.
 - **Version und Begründung:** 2026-07-23, Version 5.10.0. Der Kandidat scheitert an
   Positiv-/Negativ-Trennbarkeit und der zu erwartenden Fehlalarmrate.
+
+## Aufgenommen: Datenschutz-Linter (2026-12-17)
+
+`scripts/datenschutz_lint.py` gehört zum Datenschutz-Profil und belegt keine Muster-ID. Alle Befunde
+sind `advisory` und zählen nicht in das Preflight-Risiko. Treffer sagen nichts über Autorschaft.
+
+| Befund | Positiv | Negativ | Grenzfall | Erlaubte Aktion |
+|---|---|---|---|---|
+| `outdated_reference` | „nach § 25 TTDSG“ | „nach § 25 TDDDG“ | Rückblick auf das Privacy Shield: Treffer, aber oft richtig | `[RECHTSSTAND PRÜFEN]` |
+| `absolute_compliance_claim` | „garantiert rechtssicher“ | „datenschutzkonform“ | „Absolute Sicherheit gibt es nicht“: verneinter Satz, kein Treffer | `[BELEG PRÜFEN]` |
+| `privacy_boilerplate_cluster` | zwei verschiedene Floskeln | eine Floskel | dieselbe Floskel zweimal: kein Treffer | Cluster nach Profil bearbeiten |
+| `legal_term_pair` | „Einwilligung“ und „Zustimmung“ im selben Text | nur ein Begriff | Zustimmung des Betriebsrats neben Einwilligung: Treffer, aber richtig | prüfen, nicht angleichen |
+
+Positiv-, Negativ- und Grenzfälle stehen in `tests/test_datenschutz.py`. Eine Kalibrierung an einem
+Korpus echter Datenschutztexte fehlt. Die Fehlalarmquote ist deshalb nicht gemessen.

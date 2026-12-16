@@ -1,7 +1,21 @@
 # Changelog
 
 Der neueste Eintrag steht im README unter [„Was ist neu?“](README.md#was-ist-neu).
-Hier stehen alle früheren Versionen; die GitHub-Releases konservieren die Originalnotizen.
+Hier stehen alle früheren Versionen.
+
+## Vorgeschichte: humanizer-de
+
+humanizer-dsb beginnt mit 1.0.0. Die folgenden Einträge stammen aus dem Originalprojekt
+[marmbiz/humanizer-de](https://github.com/marmbiz/humanizer-de).
+
+- **5.28.4** - Die Rhythmusprüfung zählt Satzanfänge jetzt genauer. Bisher galt fast jeder Satz als
+  subjektinitial, auch wenn er mit „Am“, „Im“, „Dazu“ oder einem Imperativ begann. Wer seine
+  Satzanfänge variierte, sah deshalb keinen besseren Wert. Jetzt erkennt der Linter verschmolzene
+  Präpositionen, Pronominaladverbien, weitere Adverbien und eindeutige Dativ- und Akkusativformen am
+  Satzanfang. Auch Fragen und Aufforderungen mit einem Pronomen an zweiter Stelle zählen nicht mehr
+  mit, und ein einleitendes „Und“ oder „Aber“ wird übersprungen. Weil die Werte dadurch niedriger
+  ausfallen, liegt die Schwelle für den Cluster-Befund bei 0,70 statt 0,85. Imperative ohne Pronomen
+  erkennt die Prüfung weiterhin nicht.
 
 - **5.28.3** - Steht nach einem deutschen Anführungszeichen unten ein gerades Schlusszeichen, wie in
   `„Nein"`, blendet die Musterprüfung den folgenden Text nicht mehr als Zitat aus. Bisher konnten zwei

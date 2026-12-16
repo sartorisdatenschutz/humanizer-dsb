@@ -195,7 +195,7 @@ class ScenarioContractTests(unittest.TestCase):
             "output_contract": [],
             "sample_outputs": [],
         }
-        output = 'Less machine. More voice.\n{"ok": true, "findings": []}'
+        output = 'Weniger Floskel. Mehr Klarheit.\n{"ok": true, "findings": []}'
         self.assertIn("branding_prelude_in_machine_output", run_review_eval.invariant_violations(scenario, output))
 
         without_machine_output = dict(scenario)

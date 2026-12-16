@@ -82,7 +82,7 @@ Schema:
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "extraction_policy": {
     "mode": "default"
   },
@@ -98,6 +98,10 @@ Schema:
   }
 }
 ```
+
+`paragraph` umfasst vollständige Normzitate (§, Art., ErwG samt Absatz, Satz, Nummer, Buchstabe und
+Gesetz), Aktenzeichen und ECLI. Lang- und Kurzform desselben Zitats gelten als gleich. Ledger mit
+Schema 2 aus humanizer-de werden abgelehnt, weil ihre Norm-Anker unvollständig sind.
 
 Neue Ledger enthalten die tatsächlich verwendete Extraktions-Policy. Bei aktivem spaCy-Filter
 stehen dort zusätzlich Modellname und Modellversion. Der Diff-Lauf bricht mit Exit 2 ab, wenn
@@ -140,6 +144,7 @@ Finding-Kinds:
 
 - `removed_<anker>` / `added_<anker>` – Anker verschwunden bzw. neu eingeführt. Anker-Arten: `number`, `date`, `url`, `doi`, `paragraph`, `code`, `quote` (jeweils Blocker) sowie `proper_name` (Warning).
 - `authority_strengthened` (Blocker) – starker Autoritätsmarker (z. B. „belegt“, „muss“) neu im After.
+- `obligation_weakened` (Warning) – Pflicht- oder Verbotswörter (`muss`, `darf nicht`, `unverzüglich`, `erforderlich` u. a.) kommen im After seltener vor als im Before. Nur im Paar-Modus.
 - `hedge_removed` (Warning) – Hedge (z. B. „kann“, „vermutlich“) entfernt, während starke Marker im After stehen.
 - `claim_direction_changed` (Blocker) – Aussagerichtung kippt zwischen Zunahme und Abnahme.
 

@@ -10,7 +10,6 @@ import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +26,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import rhythm_lint
 import spell_lint
+from cli_output import find_executable
 
 EVIDENCE_LINT = ROOT / "scripts" / "evidence_lint.py"
 HUMANIZER_AUDIT = ROOT / "scripts" / "humanizer_audit.py"
@@ -902,7 +902,7 @@ def run_model(
     max_budget_usd: float | None,
     provider: str = "claude",
 ) -> tuple[dict[str, Any], float | None]:
-    binary = shutil.which(provider)
+    binary = find_executable(provider)
     if not binary:
         raise RuntimeError(f"{provider} CLI not found")
 

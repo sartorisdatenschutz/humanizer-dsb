@@ -21,7 +21,8 @@ Pass 0 erzeugt eine kleine Stilkarte. Sie ist kein Schreibauftrag, sondern ein S
 
 ## Konfliktordnung
 
-Quelle und belegte Aussage haben Vorrang vor Stil. Danach folgen Recht/Technik, Modus, Zielprofil, Rhythmus und erst zuletzt Lexik.
+Quelle und belegte Aussage haben Vorrang vor Stil. Für Datenschutztexte gehen die Regeln aus
+[datenschutz-profil.md](datenschutz-profil.md) jeder Stilregel vor. Danach folgen Recht/Technik, Modus, Zielprofil, Rhythmus und erst zuletzt Lexik.
 
 ## Formal-Modus
 

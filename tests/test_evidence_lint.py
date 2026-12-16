@@ -312,7 +312,7 @@ class EvidenceLintTests(unittest.TestCase):
 
         self.assertEqual(loaded, expected)
         self.assertEqual(loaded, evidence_lint.anchors(before))
-        self.assertEqual(document["schema_version"], 2)
+        self.assertEqual(document["schema_version"], 3)
         self.assertEqual(document["extraction_policy"], {"mode": "default"})
         self.assertEqual(remaining_files, ["ledger.json"])
 

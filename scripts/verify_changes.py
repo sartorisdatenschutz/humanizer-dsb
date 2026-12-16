@@ -26,6 +26,16 @@ def token_changes(before: str, after: str) -> dict:
     before_tokens = rhythm_lint.tokens(text_scope.mask_text(before))
     after_tokens = rhythm_lint.tokens(text_scope.mask_text(after))
     replaced = inserted = deleted = 0
+    if before_tokens == after_tokens:
+        # SequenceMatcher is quadratic on repetitive input; an unchanged text needs no diff.
+        return {
+            "before": len(before_tokens),
+            "after": len(after_tokens),
+            "replaced": 0,
+            "inserted": 0,
+            "deleted": 0,
+            "changed_ratio": 0.0,
+        }
 
     for tag, before_start, before_end, after_start, after_end in SequenceMatcher(
         None, before_tokens, after_tokens, autojunk=False
@@ -79,6 +89,8 @@ def changed_lines(before: str, after: str) -> dict:
     after_lines = after.splitlines(keepends=True)
     total = 0
     pairs = []
+    if before == after:
+        return {"count": 0, "pairs": []}
 
     for tag, before_start, before_end, after_start, after_end in SequenceMatcher(
         None, before_lines, after_lines, autojunk=False

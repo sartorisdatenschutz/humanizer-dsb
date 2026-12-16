@@ -1,6 +1,6 @@
-# Humanizer-de Coverage Matrix
+# Humanizer-DSB Coverage Matrix
 
-Status: P0 source-of-truth matrix for v5.28.4.
+Status: P0 source-of-truth matrix for v1.0.0.
 
 This matrix prevents one common documentation error: treating the 72-pattern catalog as if every pattern were deterministically detected, automatically rewritten, and fully regression-tested. The project has several coverage layers with different guarantees.
 
@@ -18,7 +18,8 @@ This matrix prevents one common documentation error: treating the 72-pattern cat
 | Rhythm linter | `scripts/rhythm_lint.py` | Suspicion metrics for patterns 4, 54, 55, 61 | Deterministic measurements and scoped suspicions | Final KI-Tell judgment; pattern 51 is deliberately not emitted |
 | German pattern linter | `scripts/german_pattern_lint.py` | Cluster checks for patterns 2 (including advertising sections from pattern 44), 8, 13, 16, 54, 58, 64, 65; literal AI tool/citation/refusal artifacts for patterns 20, 24, 26 (single hit, raw text incl. code and URLs); plus an `info` advisory candidate for pattern 72 | Deterministic cluster findings for selected naturalness signals; partial coverage only for patterns 2 and 44; candidate-only context prompt for pattern 72 | Most of the 72-pattern catalog; tricolons from pattern 9; general substance judgment for pattern 44; no confirmed pattern-72 verdict |
 | Register linter | `scripts/register_lint.py` | Mixed address, expected address blockers, modal particles, formal emoji intrusion, formal-question warnings | Deterministic profile-drift warnings/blockers; `--precise` excludes singular anaphora and clearly paired quoted voice | Plural coreference and full register modeling |
-| Evidence linter | `scripts/evidence_lint.py` | Before/after anchor drift: numbers, dates, URLs, DOI, paragraphs, code, quotes, proper names, authority, direction | Conservative drift warnings/blockers | Full factual checking or semantic preservation |
+| Privacy linter | `scripts/datenschutz_lint.py` | Superseded statute names, absolute compliance claims, clusters of privacy boilerplate, consent-term mix | Advisory hints only | Current law, legal correctness, or automatic replacement |
+| Evidence linter | `scripts/evidence_lint.py` | Before/after anchor drift: numbers, dates, URLs, DOI, full legal citations and case numbers, softened obligations, code, quotes, proper names, authority, direction | Conservative drift warnings/blockers | Full factual checking or semantic preservation |
 | Audit aggregator | `scripts/humanizer_audit.py` | Compact findings from Unicode, rhythm, naturalness, and register checks; original-text spans where a concrete location exists; mode-aware Preflight recommendation; optional conservative Unicode fix | Linter detection remains mode-independent; `--fix-safe` delegates only to the existing pattern-43/46 fixes | Artificial locations for document-wide metrics, semantic proof, or automatic fixes for number/date/apostrophe patterns |
 | Two-pass runner | `scripts/humanizer_two_pass.py` | Unicode-normalized intake, separate read-only audit, fresh candidate-bound rewrite with a frozen protection ledger, original-to-output change verification, output re-audit, optional spelling delta, structure gate (only authorized plain ATX-heading edits; link-text/target pairs and code fences unchanged), occurrence-addressed candidates, and `skipped_candidates` in report | Untouched original, normalized downstream input, host-enforced spans, structural scope, delete-only candidates, anchor checks, Evidence gate with visible warnings, unified `changes.diff`, full `verify.json`, and report-only postflight deltas | Complete fact/source verification, automatic rejection of new style findings, or proof that every model-selected candidate is correct |
 | Detection snapshot | `scripts/detection_snapshot.py` | Current golden, naturalness, register, and tolerated false-positive fixture results with a fixture hash | Reproducible report of existing deterministic contracts | Global recall/F1, judgment-only patterns, release gating, or arbitrary-text quality |
@@ -37,6 +38,7 @@ decision and is deliberately left unresolved here.
 | Script | Primary pattern IDs | Notes |
 |---|---|---|
 | `unicode_lint.py` | 43, 46, 49-adjacent quote/apostrophe safeguards | Focused technical/typographic checks, including `mixed_script` |
+| `datenschutz_lint.py` | none (privacy profile) | Advisory only; not part of the 72 patterns |
 | `rhythm_lint.py` | 4, 54, 55, 61 | Returns suspicions; cluster interpretation stays outside the script |
 | `syntax_lint.py` | 39; `subjectless_fragment` has no catalog number | spaCy-only; reports `available=false` when the model is missing; called by `humanizer_audit.py` |
 | `german_pattern_lint.py` | 2, 8, 13, 16, 20, 24, 26, 44, 54, 58, 64, 65; 72 advisory | Pattern 2 includes advertising-figure clusters with pattern-44 section evidence; pattern 44 remains partial; pattern 72 stays a context-dependent `info` candidate |

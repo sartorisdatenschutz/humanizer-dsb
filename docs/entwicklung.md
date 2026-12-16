@@ -11,7 +11,7 @@ Einzelchecks, Detection-Snapshot, Exit-Codes und das Evidence-Gate einzeln: [pru
 Der README-Abschnitt [**Was ist neu?**](../README.md#was-ist-neu) zeigt nur die aktuelle
 Version. Ältere Versionen stehen in der CHANGELOG.md.
 Ausführlichere Notes zu veröffentlichten Ständen stehen in den
-[GitHub Releases](https://github.com/marmbiz/humanizer-de/releases).
+[GitHub Releases](https://github.com/sartorisdatenschutz/humanizer-dsb/releases).
 
 Bei jedem Version-Bump:
 
@@ -21,7 +21,7 @@ Bei jedem Version-Bump:
    `main` mit `gh run list` prüfen.
 4. Erst nach grüner CI den Tag `vX.Y.Z` auf den neuesten Commit setzen und pushen.
 5. `make skill-bundle` ausführen und das GitHub Release aus dem Tag mit
-   `dist/humanizer-de.zip` als Asset erstellen. Das Asset muss beim Anlegen dabei sein, weil
+   `dist/humanizer-dsb.zip` als Asset erstellen. Das Asset muss beim Anlegen dabei sein, weil
    Releases danach versiegelt sind. Die Release Notes konkretisieren die Changelog-Zeile,
    behaupten aber keinen breiteren Scope.
 

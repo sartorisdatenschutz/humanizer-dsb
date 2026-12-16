@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint and optionally fix Humanizer-de Unicode patterns 43 and 46."""
+"""Lint and optionally fix Humanizer-DSB Unicode patterns 43 and 46."""
 
 from __future__ import annotations
 
@@ -413,7 +413,7 @@ def fix(text: str) -> str:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Lint Humanizer-de Unicode patterns 43 and 46.")
+    parser = argparse.ArgumentParser(description="Lint Humanizer-DSB Unicode patterns 43 and 46.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--text", help="Text to lint.")
     source.add_argument("--file", type=Path, help="UTF-8 text file to lint.")

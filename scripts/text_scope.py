@@ -26,8 +26,8 @@ LIST_ITEM_RE = re.compile(r"^(?P<indent>[ \t]*)(?P<marker>[-+*]|\d{1,9}[.)])(?P<
 
 TECHNICAL_PATTERNS = (
     re.compile(r"https?://[^\s<>)]+"),
-    re.compile(r"\b[\w.-]+@[\w.-]+\.[A-Za-z]{2,}\b"),
-    re.compile(r"<!--[\s\S]*?-->"),
+    # The lookbehind limits attempts to the start of a run; "1.1.1..." was quadratic before.
+    re.compile(r"(?<![\w.-])[\w.-]+@[\w.-]+\.[A-Za-z]{2,}\b"),
     TABLE_LINE_RE,
     re.compile(r"<[A-Za-z/!][^<>\r\n]*>"),
 )
@@ -58,6 +58,19 @@ def serialize_spans(ranges: list[tuple[int, int]]) -> list[dict[str, int]]:
 
 def blockquote_ranges(text: str) -> list[tuple[int, int]]:
     return [match.span() for match in BLOCKQUOTE_LINE_RE.finditer(text)]
+
+
+def html_comment_ranges(text: str) -> list[tuple[int, int]]:
+    """Find closed HTML comments in linear time, even when openers are never closed."""
+    ranges: list[tuple[int, int]] = []
+    start = text.find("<!--")
+    while start >= 0:
+        end = text.find("-->", start + 4)
+        if end < 0:
+            break
+        ranges.append((start, end + 3))
+        start = text.find("<!--", end + 3)
+    return ranges
 
 
 def markdown_lines(text: str):
@@ -219,6 +232,7 @@ def protected_ranges(text: str, scope: str = DOCUMENT_PROSE) -> list[tuple[int, 
     ranges.extend(fenced_code_ranges(text))
     ranges.extend(inline_code_ranges(text))
     ranges.extend(indented_code_ranges(text))
+    ranges.extend(html_comment_ranges(text))
     for pattern in TECHNICAL_PATTERNS:
         ranges.extend(match.span() for match in pattern.finditer(text))
     if scope in {DOCUMENT_PROSE, AUTHORED_PROSE}:

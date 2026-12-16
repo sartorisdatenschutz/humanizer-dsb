@@ -60,6 +60,16 @@ class LanguageToolTargetTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("nicht installiert", result.stdout)
 
+    def test_lt_never_evaluates_the_filename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.install_fake(directory, "printf '<%s>\\n' \"$@\"\n")
+            marker = Path(directory) / "marker"
+            for name in (f"a$(shell touch {marker}).md", f'a"; touch {marker}; ".md', f"a`touch {marker}`.md"):
+                with self.subTest(name=name):
+                    result = self.run_lt(directory, name)
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(result.stdout.splitlines()[-1], f"<{name}>")
+
     def test_lt_passes_a_spaced_filename_as_one_argument(self):
         with tempfile.TemporaryDirectory() as directory:
             self.install_fake(directory, "printf '<%s>\\n' \"$@\"\n")

@@ -1,5 +1,19 @@
 # Third-party and adapted material
 
+## humanizer-de
+
+humanizer-dsb is a modified version of humanizer-de 5.28.4 by Martin Moeller
+(commit 0d6f4f9e93ae6475eb4a7a7b3b2da8687ff12158):
+
+https://github.com/marmbiz/humanizer-de
+
+The upstream work is licensed under MIT AND CC BY-SA 4.0. Its copyright and
+license notices are preserved in LICENSE and below. Changes made in this version
+(2026-12) by sartorisdatenschutz: renaming, a data protection profile
+and linter, stricter anchors for legal citations and obligations, security fixes,
+shortened documentation, replaced branding. In the pattern catalog, only the name
+and version line changed. The upstream author does not endorse this version.
+
 ## Original Humanizer
 
 Parts of this project derive from the Humanizer skill by Siqi Chen (blader):
@@ -14,7 +28,7 @@ tests, and tooling.
 ## Wikipedia-derived pattern material
 
 `references/patterns.md` and the corresponding pattern-catalog descriptions
-in `README.md` and the tables in `docs/muster-katalog.md` adapt material from these Wikipedia project pages:
+in the tables of `docs/muster-katalog.md` adapt material from these Wikipedia project pages:
 
 - German: "Anzeichen für KI-generierte Inhalte"
   https://de.wikipedia.org/wiki/Wikipedia:Anzeichen_f%C3%BCr_KI-generierte_Inhalte

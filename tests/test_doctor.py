@@ -25,11 +25,11 @@ def write_bundle_fixture(root: Path, *, patterns_version: str = "1.0.0") -> None
     (root / "SKILL.md").write_text("metadata:\n  version: 1.0.0\n", encoding="utf-8")
     (root / "scripts" / "humanizer_audit.py").touch()
     (root / "references" / "patterns.md").write_text(
-        f"# Humanizer-de Pattern Catalog\n\nVollständiger Musterkatalog für Humanizer (Deutsch) v{patterns_version}.\n",
+        f"# Humanizer-DSB Pattern Catalog\n\nVollständiger Musterkatalog für Humanizer DSB v{patterns_version}.\n",
         encoding="utf-8",
     )
     (root / "references" / "decision-tables.md").write_text(
-        "# Humanizer-de Decision Tables\n\nNutze diese Tabellen als Kurzlogik für v1.0.0.\n",
+        "# Humanizer-DSB Decision Tables\n\nNutze diese Tabellen als Kurzlogik für v1.0.0.\n",
         encoding="utf-8",
     )
 
@@ -62,8 +62,8 @@ class DoctorTests(unittest.TestCase):
         report = self.report
 
         self.assertTrue(report["ok"])
-        self.assertEqual(report["name"], "humanizer-de")
-        self.assertEqual(report["version"], "5.28.4")
+        self.assertEqual(report["name"], "humanizer-dsb")
+        self.assertEqual(report["version"], "1.0.0")
         self.assertEqual(
             report["privacy"],
             "No user text was read; only the listed repository and skill files were read.",
@@ -107,7 +107,7 @@ class DoctorTests(unittest.TestCase):
 
     def test_require_full_exits_one_for_partial_installation(self):
         report = {
-            "name": "humanizer-de",
+            "name": "humanizer-dsb",
             "version": "5.24.0",
             "ok": True,
             "full": False,
@@ -144,13 +144,13 @@ class DoctorTests(unittest.TestCase):
             java.touch()
 
             with mock.patch.dict(os.environ, {"JAVA_HOME": tmp}):
-                with mock.patch.object(doctor.shutil, "which", return_value=None):
+                with mock.patch.object(doctor, "find_executable", return_value=None):
                     self.assertEqual(doctor.java_binary(), str(java))
 
     def test_empty_hunspell_version_output_does_not_crash(self):
         version_result = subprocess.CompletedProcess(["hunspell", "--version"], 0, "", "")
         dictionary_result = subprocess.CompletedProcess(["hunspell"], 0, "", "")
-        with mock.patch.object(doctor.shutil, "which", return_value="hunspell"):
+        with mock.patch.object(doctor, "find_executable", return_value="hunspell"):
             with mock.patch.object(
                 doctor,
                 "run_command",
@@ -198,7 +198,7 @@ class DoctorTests(unittest.TestCase):
         def read_json(path):
             if path.name == "marketplace.json":
                 raise FileNotFoundError(path)
-            return {"name": "humanizer-de", "version": "1.0"}
+            return {"name": "humanizer-dsb", "version": "1.0"}
 
         with mock.patch.object(doctor, "skill_version", return_value="1.0"):
             with mock.patch.object(doctor, "read_json", side_effect=read_json):
@@ -212,7 +212,7 @@ class DoctorTests(unittest.TestCase):
         def read_json(path):
             if path.name == "marketplace.json":
                 return {"plugins": {}}
-            return {"name": "humanizer-de", "version": "1.0"}
+            return {"name": "humanizer-dsb", "version": "1.0"}
 
         with mock.patch.object(doctor, "skill_version", return_value="1.0"):
             with mock.patch.object(doctor, "read_json", side_effect=read_json):
@@ -250,7 +250,7 @@ class DoctorTests(unittest.TestCase):
     def test_human_report_has_clear_summary(self):
         output = doctor.format_report(self.report)
 
-        self.assertIn("Humanizer-DE Doctor", output)
+        self.assertIn("Humanizer-DSB Doctor", output)
         self.assertIn("Basis-Skill", output)
         self.assertIn("--precise", output)
         self.assertIn("Gesamt:", output)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check deterministic invariants for Humanizer-de scenario review outputs.
+"""Check deterministic invariants for Humanizer-DSB scenario review outputs.
 
 Scenario files use a JSON subset of YAML so the runner has no third-party dependency.
 """
@@ -26,7 +26,7 @@ import rhythm_lint
 import style_profile
 
 REQUIRED_KEYS = {"id", "mode", "input", "expected_behavior", "quality_risks", "output_contract", "sample_outputs"}
-PRELUDE_RE = re.compile(r"less machine\.\s*more voice\.", re.IGNORECASE)
+PRELUDE_RE = re.compile(r"weniger floskel\.\s*mehr klarheit\.", re.IGNORECASE)
 PERSONAL_EXPERIENCE_RE = re.compile(
     r"\b(?:Als ich|ich habe erlebt|ein Kunde erzählte|aus meiner Praxis|letzte Woche)\b",
     re.IGNORECASE,
@@ -308,7 +308,7 @@ def scenario_files(path: Path) -> list[Path]:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Check Humanizer-de scenario contracts.")
+    parser = argparse.ArgumentParser(description="Check Humanizer-DSB scenario contracts.")
     parser.add_argument("path", type=Path)
     return parser.parse_args(argv)
 

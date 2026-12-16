@@ -1,12 +1,12 @@
 {
-  "name": "humanizer-de",
+  "name": "humanizer-dsb",
   "interface": {
-    "displayName": "Humanizer DE",
-    "description": "Evidenzbewusster deutscher Stil-Editor und German AI Text Humanizer für Claude Code und Codex: misst Register und Rhythmus, redigiert proportional, gleicht Faktenanker ab und auditiert KI-Schreibmuster"
+    "displayName": "Humanizer DSB",
+    "description": "Deutscher Stil-Editor für Datenschutzbeauftragte: KI-Schreibmuster entfernen, Normverweise und Pflichten bewahren"
   },
   "plugins": [
     {
-      "name": "humanizer-de",
+      "name": "humanizer-dsb",
       "source": {
         "source": "local",
         "path": "./"

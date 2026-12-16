@@ -35,7 +35,7 @@ class SpellLintTests(unittest.TestCase):
         self.assertTrue(hasattr(spell_lint, "main"))
 
     def test_missing_hunspell_reports_unavailable_and_exits_zero(self):
-        with mock.patch.object(spell_lint.shutil, "which", return_value=None):
+        with mock.patch.object(spell_lint, "find_executable", return_value=None):
             exit_code, report = run_cli(["--before", "Das Team prüft.", "--after", "Das Team prüft."])
 
         self.assertEqual(exit_code, 0)
@@ -46,7 +46,7 @@ class SpellLintTests(unittest.TestCase):
 
     def test_missing_dictionary_reports_unavailable_and_exits_zero(self):
         failed_probe = mock.Mock(returncode=1, stderr="Can't open affix or dictionary files", stdout="")
-        with mock.patch.object(spell_lint.shutil, "which", return_value="/usr/local/bin/hunspell"):
+        with mock.patch.object(spell_lint, "find_executable", return_value="/usr/local/bin/hunspell"):
             with mock.patch.object(spell_lint, "run_hunspell", return_value=failed_probe):
                 exit_code, report = run_cli(["--before", "Das Team prüft.", "--after", "Das Team prüft."])
 
@@ -58,7 +58,7 @@ class SpellLintTests(unittest.TestCase):
 
     def test_hunspell_timeout_reports_unavailable_and_exits_zero(self):
         timeout = spell_lint.subprocess.TimeoutExpired(["hunspell"], 10)
-        with mock.patch.object(spell_lint.shutil, "which", return_value="hunspell"):
+        with mock.patch.object(spell_lint, "find_executable", return_value="hunspell"):
             with mock.patch.object(spell_lint, "run_hunspell", side_effect=timeout):
                 exit_code, report = run_cli(["--before", "Alt", "--after", "Neu"])
 
@@ -66,7 +66,7 @@ class SpellLintTests(unittest.TestCase):
         self.assertEqual(report["reason"], "hunspell_timeout")
 
     def test_hunspell_failure_during_compare_reports_unavailable(self):
-        with mock.patch.object(spell_lint.shutil, "which", return_value="hunspell"):
+        with mock.patch.object(spell_lint, "find_executable", return_value="hunspell"):
             with mock.patch.object(spell_lint, "run_hunspell", side_effect=[
                 spell_lint.subprocess.CompletedProcess([], 0, "", ""),
                 RuntimeError("hunspell failed"),

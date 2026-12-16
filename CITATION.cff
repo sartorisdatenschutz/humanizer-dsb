@@ -1,12 +1,21 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "Humanizer (Deutsch)"
+title: "Humanizer DSB"
 type: software
 authors:
   - family-names: Moeller
     given-names: Martin
-version: 5.28.4
-date-released: 2026-11-11
-url: "https://github.com/marmbiz/humanizer-de"
-repository-code: "https://github.com/marmbiz/humanizer-de"
+  - name: sartorisdatenschutz
+version: 1.0.0
+date-released: 2026-12-17
+url: "https://github.com/sartorisdatenschutz/humanizer-dsb"
+repository-code: "https://github.com/sartorisdatenschutz/humanizer-dsb"
+references:
+  - type: software
+    title: "humanizer-de"
+    version: 5.28.4
+    url: "https://github.com/marmbiz/humanizer-de"
+    authors:
+      - family-names: Moeller
+        given-names: Martin
 license: MIT AND CC-BY-SA-4.0

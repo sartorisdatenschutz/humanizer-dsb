@@ -1,44 +1,34 @@
 {
-  "name": "humanizer-de",
-  "version": "5.28.4",
-  "description": "Deutscher Stil-Editor für Claude Code/Codex: misst Register und Rhythmus, redigiert proportional auf ein Zielprofil, gleicht erkennbare Faktenanker konservativ ab und auditiert/entfernt KI-Schreibmuster. German AI Text Humanizer / deutscher Humanizer Skill. Supports Claude Code and Codex. 72 Muster in 10 Kategorien für deutschsprachige Texte. Kern: evidenzbewusste Redaktion und messbares Register.",
+  "name": "humanizer-dsb",
+  "version": "1.0.0",
+  "description": "Deutscher Stil-Editor für Datenschutzbeauftragte: findet und entfernt KI-Schreibmuster, schützt Normverweise, Pflichten und Rechtsbegriffe und markiert absolute Zusagen und überholte Normen. Supports Claude Code and Codex. 72 Muster in 10 Kategorien plus Datenschutz-Profil.",
   "skills": "./skills/",
   "author": {
-    "name": "Martin Moeller",
-    "url": "https://martin-moeller.biz"
+    "name": "sartorisdatenschutz",
+    "url": "https://github.com/sartorisdatenschutz"
   },
-  "homepage": "https://github.com/marmbiz/humanizer-de",
-  "repository": "https://github.com/marmbiz/humanizer-de",
+  "homepage": "https://github.com/sartorisdatenschutz/humanizer-dsb",
+  "repository": "https://github.com/sartorisdatenschutz/humanizer-dsb",
   "license": "MIT AND CC-BY-SA-4.0",
   "keywords": [
-    "writing",
-    "editing",
-    "ai-detection",
+    "datenschutz",
+    "dsgvo",
+    "dsb",
+    "datenschutzbeauftragter",
     "humanizer",
-    "ai-humanizer",
     "claude-skill",
     "claude-code",
     "codex-skill",
-    "german",
     "deutsch",
     "ki-text",
-    "ki-texte-humanisieren",
-    "germanizer",
-    "prompt-engineering",
-    "skill",
-    "style-editor",
     "stil-editor",
-    "text-editing",
-    "ai-writing",
-    "register",
-    "evidence-gate",
     "lektorat"
   ],
   "interface": {
-    "displayName": "Humanizer (Deutsch)",
-    "shortDescription": "German style editor and German AI text humanizer for Claude/Codex",
-    "longDescription": "Humanizer (Deutsch) ist ein evidenzbewusster deutscher Stil-Editor und German AI Text Humanizer für Claude Code und Codex. Er misst Register und Satzrhythmus, redigiert proportional, gleicht erkennbare Faktenanker konservativ ab und prüft deutschsprachige Texte auf typische KI-Schreibmuster. Supports Claude Code and Codex. 72 Muster in 10 Kategorien.",
-    "developerName": "Martin Moeller",
+    "displayName": "Humanizer DSB",
+    "shortDescription": "German style editor for data protection officers (Claude/Codex)",
+    "longDescription": "Deutscher Stil-Editor für Datenschutzbeauftragte: findet und entfernt KI-Schreibmuster, schützt Normverweise, Pflichten und Rechtsbegriffe und markiert absolute Zusagen und überholte Normen. Supports Claude Code and Codex. 72 Muster in 10 Kategorien plus Datenschutz-Profil.",
+    "developerName": "sartorisdatenschutz",
     "category": "Productivity",
     "capabilities": [
       "Review",
@@ -48,9 +38,9 @@
     "logo": "./assets/banner-light.svg",
     "logoDark": "./assets/banner-dark.svg",
     "defaultPrompt": [
-      "Humanisiere diesen deutschen Text.",
-      "Prüfe diesen Text auf KI-Schreibmuster.",
-      "Entferne KI-Tells und bewahre vorhandene Faktenanker."
+      "Humanisiere diesen Datenschutz-Text und bewahre alle Normverweise.",
+      "Prüfe diesen Text auf KI-Schreibmuster und absolute Zusagen.",
+      "Überarbeite diesen Newsletter, ohne Pflichten abzuschwächen."
     ]
   }
 }

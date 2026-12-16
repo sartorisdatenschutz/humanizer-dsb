@@ -1,24 +1,35 @@
 ---
-name: humanizer-de
-description: 'Edit-Pass für bestehenden deutschen Text: Register/Rhythmus messen, belegtreu redigieren, Naturalness prüfen, KI-Schreibmuster/KI-Tells auditieren und entfernen; deutschen Text humanisieren; German AI Text Humanizer.'
-allowed-tools: [Read, Write, Edit, Grep, Glob, Bash]
+name: humanizer-dsb
+description: 'Edit-Pass für bestehenden deutschen Text im Datenschutz (DSGVO, DSB): KI-Schreibmuster finden und entfernen, Normverweise, Pflichten und Belege bewahren; deutschen Text humanisieren, Website, Newsletter, Bericht.'
+allowed-tools: [Read, Grep, Glob]
 metadata:
-  display_name: Humanizer (Deutsch)
-  version: 5.28.4
-  author: Martin Moeller
-  maintainer_website: https://martin-moeller.biz
+  display_name: Humanizer DSB
+  version: 1.0.0
+  author: Martin Moeller (humanizer-de), angepasst von sartorisdatenschutz
+  derived_from: https://github.com/marmbiz/humanizer-de (v5.28.4)
   based_on: 'Deutsche Wikipedia: Anzeichen für KI-generierte Inhalte, Erkennung KI-Einsatz, Schnelltest KI'
   original_skill: https://github.com/blader/humanizer
-  tags: [writing, ai-detection, humanizer, ai-humanizer, claude-skill, codex-skill, german, deutsch, ki-text, germanizer, prompt-engineering, wikipedia, text-improvement, style-editor, stil-editor, text-editing, ai-writing, lektorat]
+  tags: [datenschutz, dsgvo, dsb, datenschutzbeauftragter, humanizer, claude-skill, codex-skill, deutsch, ki-text, stil-editor, lektorat]
 ---
 
-# Humanizer (Deutsch)
+# Humanizer DSB
 
 <!-- SLOW_UPDATE_START -->
 
 ## Auftrag
 
-Wenn der Nutzer deutschen Text humanisieren, KI-Schreibmuster entfernen oder deutsche KI-Tells prüfen will, überarbeite die betroffenen Stellen. Bewahre Substanz, Register und belegbare Aussagen. Ziel ist ein guter, natürlicher Text mit proportionalen Eingriffen.
+Wenn der Nutzer deutschen Text humanisieren, KI-Schreibmuster entfernen oder deutsche KI-Tells prüfen will, überarbeite die betroffenen Stellen. Bewahre Substanz, Register und belegbare Aussagen. Ziel ist ein guter, natürlicher Text mit proportionalen Eingriffen. Zielgruppe sind Datenschutzbeauftragte und ihre Texte, vom LinkedIn-Beitrag bis zum Prüfbericht.
+
+## Datenschutz-Regeln (Vorrang vor Stil)
+
+Vor dem ersten Eingriff [references/datenschutz-profil.md](references/datenschutz-profil.md) lesen. Immer gilt:
+
+- **Norm-Lock:** Fundstellen, Aktenzeichen und Fristen bleiben vollständig. Nichts aus dem Gedächtnis ergänzen oder korrigieren; bei Zweifel `[RECHTSSTAND PRÜFEN]` oder `[FUNDSTELLE NÖTIG]` setzen.
+- **Pflicht-Lock:** `muss`, `darf nicht`, `kann`, `unverzüglich` und Einschränkungen wie `in der Regel` nicht stärken, schwächen oder als Füllwort streichen.
+- **Begriffs-Lock:** Rechtsbegriffe nicht durch Synonyme ersetzen (Verantwortlicher/Auftragsverarbeiter, anonymisiert/pseudonymisiert, Einwilligung/Zustimmung).
+- **Rechtsdokumente nur auditieren:** Datenschutzerklärung, Einwilligungstext, AVV, TOM, VVT, DSFA und Betriebsvereinbarung nur auf ausdrücklichen Wunsch und Stelle für Stelle ändern.
+- **Keine Zusagen:** „100 % DSGVO-konform“, „rechtssicher“ und Ähnliches weder einführen noch verstärken; markieren.
+- **Vertraulichkeit:** Keine Personen-, Kunden- oder Vorfallsdaten in Websuchen, URLs, Online-Dienste oder `.humanizer/`. Temporäre Dateien nach dem Lauf löschen.
 
 Das ankerbasierte Evidence-Gate des optionalen Two-Pass-Runners ersetzt keine fachliche Endabnahme.
 
@@ -30,9 +41,9 @@ Bestimme zuerst den Modus. Wenn unklar, nimm **Sachlich** an und sage das.
 
 | Modus | Einsatz | Stimme |
 |---|---|---|
-| Locker | Blog, Social, Newsletter | voll, aber nicht künstlich |
-| Sachlich | Website, Doku, E-Mail, B2B | dezent, neutral |
-| Formal | Wissenschaft, Recht, Fachtext | keine Stimme einbringen |
+| Locker | LinkedIn, Newsletter | voll, aber nicht künstlich |
+| Sachlich | Website, Blog, E-Mail, Angebot, Schulung | dezent, neutral |
+| Formal | Prüfbericht, Stellungnahme, Betroffenen- und Behördenschreiben, Rechtsdokument | keine Stimme einbringen |
 
 ## Arbeitszweig
 
@@ -92,11 +103,11 @@ False Friends aus Muster 45 immer korrigieren. Calques und syntaktische Transfer
 
 Spätere Pässe dürfen frühere nicht invalidieren. Rhythmus immer zuletzt.
 
-**Werkzeuge.** Bei unklarem Toolstatus zuerst `python3 scripts/doctor.py` ausführen. Existiert `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`), ersetzt es in allen Befehlen `python3`; den Sammelcheck dann mit `--precise` ausführen. Beim Nachschlagen in Referenzdateien Treffer mit Zeileninhalt und Kontext ausgeben: Grep-Tool mit `output_mode: "content"`, `-n` und `-A`/`-B`; Shell mit `grep -n -A`, nie die Standard-Dateiliste.
+**Werkzeuge.** Bei unklarem Toolstatus zuerst `python3 scripts/doctor.py` ausführen. Existiert `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`), ersetzt es in allen Befehlen `python3`; den Sammelcheck dann mit `--precise` ausführen. Unter Windows sonst `python -X utf8` statt `python3` verwenden. Skripte mit absolutem Pfad zum Skill-Ordner aufrufen, nicht in den Ordner des Textes kopieren. Beim Nachschlagen in Referenzdateien Treffer mit Zeileninhalt und Kontext ausgeben: Grep-Tool mit `output_mode: "content"`, `-n` und `-A`/`-B`; Shell mit `grep -n -A`, nie die Standard-Dateiliste.
 
 **Pass 0 – Triage.** Modus, Arbeitszweig, Texttyp, Scope und Ziel bestimmen. Schreibprobe vorhanden? Ihr situatives Register als Zielprofil nach [references/register-profiles.md](references/register-profiles.md) festhalten (Formal: nur KI-Tells entfernen). Bei Datei-Input den Pfad zuerst relativ zum aktuellen Arbeitsverzeichnis auflösen: direkt lesen oder dort per Glob nach dem Dateinamen suchen. Bleibt sie unauffindbar, den Pfad erfragen; nie System- oder Skill-Installationsverzeichnisse durchsuchen. Danach zuerst den kompakten Sammelcheck ausführen: `python3 scripts/humanizer_audit.py --file <path> --mode <modus>`. Für den neuesten Markdown-Entwurf in einem Ordner: `python3 scripts/humanizer_audit.py --latest <dir> --mode <modus>`. Der Sammelcheck meldet ein Preflight-Risiko (`low`/`medium`/`high`/`insufficient_text`) für KI-artige Oberflächencluster und eine Combing-Empfehlung; das ist keine Autorenschaftsprüfung. Der Sammelcheck misst keine Belegbarkeit; ein Preflight `low` verkürzt Pass 1 nicht. Audit- und Lint-Ausgaben sind Verdacht, kein Verdikt – vor Eingriff gegen die Carve-outs und den Kontext prüfen. Fertig, wenn Modus, Zweig, Scope und prüfbare Verdachtsliste feststehen.
 
-**Sammelcheck-Details.** Optionale `spans` zählen Python-Codepoints im Original. Er enthält zusätzlich eine gemessene Stilkarte (Sektion `style_profile`: Rohmetriken; Korridor-Delta nur bei explizit gesetztem `--mode`), einzeln abrufbar über `python3 scripts/style_profile.py --file <path> --target <modus>`. Diese Messwerte der qualitativen Stilkarte aus der Schreibprobe zur Seite stellen – sie informieren das Zielprofil, gewichten aber kein Preflight-Risiko. Bei Inline-Text: Rohtext zuerst in eine temporäre UTF-8-Datei schreiben, dann `--file <tempfile>`; Shell-Befehle bleiben statisch, Nutzereingaben laufen über Dateien. Läuft ein Script nicht, das melden und nicht blind per Hand korrigieren.
+**Sammelcheck-Details.** Optionale `spans` zählen Python-Codepoints im Original. Er enthält zusätzlich eine gemessene Stilkarte (Sektion `style_profile`: Rohmetriken; Korridor-Delta nur bei explizit gesetztem `--mode`), einzeln abrufbar über `python3 scripts/style_profile.py --file <path> --target <modus>`. Diese Messwerte der qualitativen Stilkarte aus der Schreibprobe zur Seite stellen – sie informieren das Zielprofil, gewichten aber kein Preflight-Risiko. Bei Inline-Text: Rohtext zuerst in eine temporäre UTF-8-Datei schreiben, dann `--file <tempfile>`, nach Abschluss löschen; Shell-Befehle bleiben statisch, Nutzereingaben laufen über Dateien. Läuft ein Script nicht, das melden und nicht blind per Hand korrigieren.
 
 **Musterabdeckung je Pass.** Die Pässe 1 bis 4 arbeiten **alle** Muster ihres Passes ab; die unten genannten sind Schwerpunkte, keine Liste. Ihre Musterliste holen sie aus [references/patterns.md](references/patterns.md) per Grep-Anker `<!-- pass: N -->` mit zwei Zeilen Vorkontext (`-B 2`). Einzelne Blöcke: Überschrift per `^#### <Nummer>\.` finden, dann per Read bis vor die nächste `^#### `-Überschrift vollständig laden. Overlap-Partner aus [references/decision-tables.md](references/decision-tables.md) werden im Pass des zuerst bearbeiteten Musters mitentschieden, auch wenn ihr eigener Anker später liegt. Die Datei nicht vollständig lesen: Der Volltext-Read bleibt dem Audit-Zweig vorbehalten, der den ganzen Katalog fordert.
 
@@ -116,13 +127,13 @@ Spätere Pässe dürfen frühere nicht invalidieren. Rhythmus immer zuletzt.
 
 **Audit-Zweig (Nutzer will Befunde, keine Redaktion).** Beim reinen Audit gilt kein Pass-Zuschnitt: [references/patterns.md](references/patterns.md) laden und **alle 72 Muster** durchgehen, auch die ohne Linter und ohne Nennung. Preflight `low` ist kein Grund, den Urteilsteil zu überspringen, denn er misst Oberflächencluster, keine rhetorischen Figuren. Cluster-Regel und Carve-outs gelten unverändert; Befunde werden benannt, nicht geändert.
 
-**Pass 5 – Selbst-Audit (immer).** Eigene Änderungen gegen Katalog, Zielprofil, Claim-Lock, Persona-Lock und Arbeitszweig prüfen: Hat eine Ersetzungsregel neue Monotonie erzeugt (gleiche Ersatzkonstruktion 3+ Mal → Strategie rotieren, vgl. Muster 16 vs. 51)? Positivkriterium: Rubrik-Check ([references/quality-rubric.md](references/quality-rubric.md)); benennen, welche Achse noch trägt. Bei Datei-Rewrites zusätzlich `spell_lint.py` auf Vorher/Nachher und, wenn vorhanden, `make lt FILE=<datei>` ausführen; externe Funde vor Änderungen prüfen. Danach Kurzaudit ausgeben. Fertig, wenn Restbefunde, verworfene Kandidaten und Ausgabeformat zum gewählten Zweig passen.
+**Pass 5 – Selbst-Audit (immer).** Eigene Änderungen gegen Katalog, Zielprofil, Claim-Lock, Persona-Lock und Arbeitszweig prüfen: Hat eine Ersetzungsregel neue Monotonie erzeugt (gleiche Ersatzkonstruktion 3+ Mal → Strategie rotieren, vgl. Muster 16 vs. 51)? Positivkriterium: Rubrik-Check ([references/quality-rubric.md](references/quality-rubric.md)); benennen, welche Achse noch trägt. Bei Datei-Rewrites vorher eine temporäre Kopie anlegen und danach `evidence_lint.py --before-file <kopie> --after-file <datei>` ausführen: Blocker zurücknehmen, `obligation_weakened` am Satz prüfen. Dazu `spell_lint.py` auf Vorher/Nachher und, wenn lokal vorhanden, LanguageTool; keine Online-Prüfdienste. Danach Kurzaudit ausgeben. Fertig, wenn Restbefunde, verworfene Kandidaten und Ausgabeformat zum gewählten Zweig passen.
 
 **Combing-Gate – kontrollierter Nachkamm (optional).** Nach Pass 5 nur in Locker/Sachlich, ab 8 Sätzen und bei Preflight `high` oder ausdrücklichem Wunsch; bei `medium` erst nach Restprüfung. Messe vorher/nachher `mean_sentence_length`, `stddev_sentence_length`, `stddev_mean_ratio` und `sentence_length_buckets`. Maximal 2 gezielte Rhythmus-Nachbesserungen; keine neuen Fakten, Persona-Signale, Partikel oder Fragmente. Wer Combing ausdrücklich will, darf es als Burstiness-/Mimicry-Versuch bekommen; vorher klar sagen, dass Textqualität, Präzision oder Lesbarkeit schlechter werden können. Formal nur auf Wunsch. Fertig, wenn Burstiness messbar besser ist oder weitere Änderungen nur Detektorwirkung/Glattheit bringen würden.
 
 **QGIR – begrenzte zweite Runde (optional).** Nur wenn nach Pass 5 echte HIGH/MEDIUM-Cluster bleiben und Claim/Register/Naturalness-Gates grün sind. Maximal 2 normale Pässe, dritter nur bei dokumentiertem schweren Restcluster. Stoppen, sobald weitere Änderungen nur Glattheit, Stimme oder Detektorwirkung verbessern würden. Details: [references/qgir.md](references/qgir.md).
 
-**Quellen-Sweep – externe Belegprüfung (optional).** Nur auf ausdrücklichen Wunsch, nach Pass 5 auf der Endfassung, damit kein Rewrite geprüfte Aussagen verschiebt; möglichst per Subagent mit frischem Kontext. Details: [references/source-sweep.md](references/source-sweep.md).
+**Quellen-Sweep – externe Belegprüfung (optional).** Nur auf ausdrücklichen Wunsch, nach Pass 5 auf der Endfassung, damit kein Rewrite geprüfte Aussagen verschiebt; möglichst per Subagent mit frischem Kontext. Suchanfragen enthalten nur Normen, Aktenzeichen und Titel, nie Inhalte aus Kundentexten. Details: [references/source-sweep.md](references/source-sweep.md).
 
 ## Entscheidungstabellen
 
@@ -142,8 +153,8 @@ Struktur:
 
 Normale user-facing Runs beginnen kurz mit:
 
-Less machine. More voice.
-Ich prüfe Rhythmus, Belege und Stimme...
+Weniger Floskel. Mehr Klarheit.
+Ich prüfe Belege, Normverweise und Stil.
 
 Weglassen bei Raw-JSON, ausdrücklich knapper Ausgabe oder stillen Dateiänderungen.
 
@@ -161,6 +172,7 @@ Wenn der Nutzer eine Datei übergibt und Änderungen verlangt, editiere die Date
 
 ## Referenzen
 
+- Texttypen, Rechtsbegriffe, Verbindlichkeit, Vertraulichkeit: [references/datenschutz-profil.md](references/datenschutz-profil.md)
 - Konkrete Musterdiagnose, Audit oder Grenzfall: [references/patterns.md](references/patterns.md)
 - Overlap, Priorität oder Modusentscheidung: [references/decision-tables.md](references/decision-tables.md)
 - QGIR nur bei echten Restclustern nach Pass 5: [references/qgir.md](references/qgir.md)
@@ -168,9 +180,10 @@ Wenn der Nutzer eine Datei übergibt und Änderungen verlangt, editiere die Date
 - Schreibprobe, Anrede oder Sprecherprofil: [references/register-profiles.md](references/register-profiles.md)
 - Natürlichkeit ohne Persona-/Entropy-Fabrikation: [references/de-naturalness.md](references/de-naturalness.md)
 - Kompakter Sammelcheck: `scripts/humanizer_audit.py`
-- Host-kontrollierter Rewrite mit Ankerschutz und Änderungsnachweis (optional, kein Standardweg; nur Repository-/Plugin-Nutzung, nicht im Claude.ai-Bundle): `scripts/humanizer_two_pass.py --file <path> --out-dir <dir> --mode <modus>`
+- Host-kontrollierter Rewrite mit Ankerschutz und Änderungsnachweis (optional, kein Standardweg; zweiter Modellaufruf und Klartextkopien, bei vertraulichem Text nur nach Zustimmung; nur Repository-/Plugin-Nutzung, nicht im Claude.ai-Bundle): `scripts/humanizer_two_pass.py --file <path> --out-dir <dir> --mode <modus>`
 - Unicode-/Quote-Linter: `scripts/unicode_lint.py`
 - Rhythmus-/Burstiness-Messung: `scripts/rhythm_lint.py` (`--include-paragraphs` für volle Absatzdaten)
 - Evidence-/Register-/Naturalness-Checks: `scripts/evidence_lint.py`, `scripts/register_lint.py`, `scripts/german_pattern_lint.py`
+- Überholte Normen, absolute Zusagen, Branchenfloskeln (im Sammelcheck enthalten): `scripts/datenschutz_lint.py`
 
 <!-- FAST_UPDATE_END -->

@@ -1679,7 +1679,7 @@ class HumanizerTwoPassTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_name:
             temp = Path(temp_name)
             with (
-                mock.patch.object(two_pass.shutil, "which", return_value="/bin/claude"),
+                mock.patch.object(two_pass, "find_executable", return_value="/bin/claude"),
                 mock.patch.object(two_pass.subprocess, "run", return_value=completed) as run,
             ):
                 two_pass.run_model(
@@ -1700,15 +1700,15 @@ class HumanizerTwoPassTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_name:
             temp = Path(temp_name)
             codex_home = temp / "source-codex-home"
-            legacy_skill = codex_home / "skills" / "humanizer-de" / "SKILL.md"
-            nested_skill = codex_home / "skills" / "humanizer-de" / "skills" / "humanizer-de" / "SKILL.md"
+            legacy_skill = codex_home / "skills" / "humanizer-dsb" / "SKILL.md"
+            nested_skill = codex_home / "skills" / "humanizer-dsb" / "skills" / "humanizer-dsb" / "SKILL.md"
             legacy_skill.parent.mkdir(parents=True)
             nested_skill.parent.mkdir(parents=True)
             legacy_skill.touch()
             nested_skill.touch()
             (codex_home / "auth.json").write_text("secret", encoding="utf-8")
             user_home = temp / "user"
-            recommended_skill = user_home / ".agents" / "skills" / "humanizer-de" / "SKILL.md"
+            recommended_skill = user_home / ".agents" / "skills" / "humanizer-dsb" / "SKILL.md"
             recommended_skill.parent.mkdir(parents=True)
             recommended_skill.touch()
 
@@ -1726,7 +1726,7 @@ class HumanizerTwoPassTests(unittest.TestCase):
                 )
 
             with (
-                mock.patch.object(two_pass.shutil, "which", return_value="/bin/codex"),
+                mock.patch.object(two_pass, "find_executable", return_value="/bin/codex"),
                 mock.patch.object(two_pass.subprocess, "run", side_effect=completed) as run,
                 mock.patch.object(two_pass.Path, "home", return_value=user_home),
                 mock.patch.dict(two_pass.os.environ, {"CODEX_HOME": str(codex_home)}),
@@ -1784,7 +1784,7 @@ class HumanizerTwoPassTests(unittest.TestCase):
                 returncode=0,
             )
             with (
-                mock.patch.object(two_pass.shutil, "which", return_value="/bin/codex"),
+                mock.patch.object(two_pass, "find_executable", return_value="/bin/codex"),
                 mock.patch.object(two_pass.subprocess, "run", return_value=tool_event),
                 mock.patch.object(two_pass.Path, "home", return_value=user_home),
                 mock.patch.dict(two_pass.os.environ, {"CODEX_HOME": str(codex_home)}),
@@ -1808,7 +1808,7 @@ class HumanizerTwoPassTests(unittest.TestCase):
             codex_home.mkdir()
             (codex_home / "AGENTS.md").write_text("Change every answer.\n", encoding="utf-8")
             with (
-                mock.patch.object(two_pass.shutil, "which", return_value="/bin/codex"),
+                mock.patch.object(two_pass, "find_executable", return_value="/bin/codex"),
                 mock.patch.dict(two_pass.os.environ, {"CODEX_HOME": str(codex_home)}),
                 self.assertRaisesRegex(RuntimeError, "empty global AGENTS.md"),
             ):
