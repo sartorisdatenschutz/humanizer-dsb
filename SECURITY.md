@@ -16,12 +16,12 @@ Geprüft wurden alle Python-Skripte, Workflows, Manifeste, das Makefile, SVG-Dat
 Unicode-Zeichen und die Skill-Anweisungen auf Basis von humanizer-de 5.28.4. Gefunden wurde kein
 Schadcode, kein `eval`/`exec`, kein `shell=True` und kein Netzwerkzugriff der Prüfskripte.
 
-| Schwere | Befund | Stand in 1.0.0 |
+| Schwere | Befund | Stand |
 |---|---|---|
 | Hoch | Unter Windows suchte `shutil.which` auch im aktuellen Ordner. Eine Datei `hunspell.bat` neben dem geprüften Text wurde ausgeführt. | Behoben: Suche nur in absoluten `PATH`-Einträgen |
 | Mittel | Der Skill gab `Bash`, `Write` und `Edit` pauschal vorab frei, obwohl er fremde Texte verarbeitet. | Behoben: nur Lesewerkzeuge vorab frei |
 | Mittel | `make lt FILE=…` wertete Make- und Shell-Syntax im Dateinamen aus. | Behoben: Name geht wörtlich über die Umgebung |
-| Mittel | Der Faktenschutz übersah geänderte Buchstaben und Gesetze in Artikel-Zitaten und abgeschwächte Pflichten. | Behoben: Norm-Anker und `obligation_weakened` |
+| Mittel | Der Faktenschutz übersah geänderte Buchstaben und Gesetze in Artikel-Zitaten und abgeschwächte Pflichten. | Behoben: Norm-Anker und Pflichtwarnungen, erweitert in 1.1.0 |
 | Niedrig | Präparierte Texte ab etwa 50 Kilobyte blockierten den Sammelcheck. | Behoben für die gefundenen Fälle |
 | Niedrig | GitHub Actions waren nur über verschiebbare Tags eingebunden. | Behoben: Commit-Hashes, `persist-credentials: false` |
 

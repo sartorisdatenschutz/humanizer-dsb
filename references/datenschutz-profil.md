@@ -52,8 +52,11 @@ Modalverben tragen die Rechtsaussage. Ändere sie nie aus Stilgründen:
 - `in der Regel`, `grundsätzlich`, `soweit`, `es sei denn`, `insbesondere` sind Einschränkungen, keine Füllwörter
 - `voraussichtlich`, `nach derzeitigem Stand`, `nach unserer Auffassung` kennzeichnen eine Bewertung
 
-`evidence_lint.py` meldet verlorene Pflichtwörter als `obligation_weakened`. Prüfe jeden Fund am
-Satz: Die Floskel „es muss beachtet werden, dass“ darf weg, die Pflicht dahinter nicht.
+`evidence_lint.py` meldet verlorene Pflichtwörter (`obligation_weakened`), geänderte Verneinungen,
+Einschränkungen, Fristen und `kann`-Aussagen, vertauschte Rechtsbegriffe (`legal_term_changed`) und
+verschobene Normen (`norm_moved`). Dazu listet `sentence_changed` je geändertem Satz die verlorenen und
+neuen Wörter auf. Gehe diese Liste vollständig durch und stelle die alte Aussage wieder her, wo ein Wort
+die Rechtsfolge, den Kreis der Betroffenen oder die Bedingung verschiebt. Prüfe jeden Fund am Satz: Die Floskel „es muss beachtet werden, dass“ darf weg, die Pflicht dahinter nicht.
 
 Auch die Unterscheidung zwischen Gesetz, Rechtsprechung, Behördenauffassung (etwa DSK oder EDSA)
 und eigener Empfehlung bleibt erhalten. „Die DSK empfiehlt“ wird nicht zu „vorgeschrieben ist“.

@@ -1,4 +1,4 @@
-# WARP - Humanizer DSB Entwicklerleitfaden (v1.0.0)
+# WARP - Humanizer DSB Entwicklerleitfaden (v1.1.0)
 
 WARP = Workflow, Architecture, References, Principles.
 

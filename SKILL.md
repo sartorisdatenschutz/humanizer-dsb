@@ -4,7 +4,7 @@ description: 'Edit-Pass für bestehenden deutschen Text im Datenschutz (DSGVO, D
 allowed-tools: [Read, Grep, Glob]
 metadata:
   display_name: Humanizer DSB
-  version: 1.0.0
+  version: 1.1.0
   author: Martin Moeller (humanizer-de), angepasst von sartorisdatenschutz
   derived_from: https://github.com/marmbiz/humanizer-de (v5.28.4)
   based_on: 'Deutsche Wikipedia: Anzeichen für KI-generierte Inhalte, Erkennung KI-Einsatz, Schnelltest KI'
@@ -127,7 +127,7 @@ Spätere Pässe dürfen frühere nicht invalidieren. Rhythmus immer zuletzt.
 
 **Audit-Zweig (Nutzer will Befunde, keine Redaktion).** Beim reinen Audit gilt kein Pass-Zuschnitt: [references/patterns.md](references/patterns.md) laden und **alle 72 Muster** durchgehen, auch die ohne Linter und ohne Nennung. Preflight `low` ist kein Grund, den Urteilsteil zu überspringen, denn er misst Oberflächencluster, keine rhetorischen Figuren. Cluster-Regel und Carve-outs gelten unverändert; Befunde werden benannt, nicht geändert.
 
-**Pass 5 – Selbst-Audit (immer).** Eigene Änderungen gegen Katalog, Zielprofil, Claim-Lock, Persona-Lock und Arbeitszweig prüfen: Hat eine Ersetzungsregel neue Monotonie erzeugt (gleiche Ersatzkonstruktion 3+ Mal → Strategie rotieren, vgl. Muster 16 vs. 51)? Positivkriterium: Rubrik-Check ([references/quality-rubric.md](references/quality-rubric.md)); benennen, welche Achse noch trägt. Bei Datei-Rewrites vorher eine temporäre Kopie anlegen und danach `evidence_lint.py --before-file <kopie> --after-file <datei>` ausführen: Blocker zurücknehmen, `obligation_weakened` am Satz prüfen. Dazu `spell_lint.py` auf Vorher/Nachher und, wenn lokal vorhanden, LanguageTool; keine Online-Prüfdienste. Danach Kurzaudit ausgeben. Fertig, wenn Restbefunde, verworfene Kandidaten und Ausgabeformat zum gewählten Zweig passen.
+**Pass 5 – Selbst-Audit (immer).** Eigene Änderungen gegen Katalog, Zielprofil, Claim-Lock, Persona-Lock und Arbeitszweig prüfen: Hat eine Ersetzungsregel neue Monotonie erzeugt (gleiche Ersatzkonstruktion 3+ Mal → Strategie rotieren, vgl. Muster 16 vs. 51)? Positivkriterium: Rubrik-Check ([references/quality-rubric.md](references/quality-rubric.md)); benennen, welche Achse noch trägt. Bei Datei-Rewrites vorher eine temporäre Kopie anlegen und danach `evidence_lint.py --before-file <kopie> --after-file <datei>` ausführen: Blocker zurücknehmen, Warnungen am Satz prüfen und die Liste `sentence_changed` vollständig durchgehen. Bei Inline-Text mit Normen oder Pflichten genauso, mit zwei temporären Dateien. Dazu `spell_lint.py` auf Vorher/Nachher und, wenn lokal vorhanden, LanguageTool; keine Online-Prüfdienste. Danach Kurzaudit ausgeben. Fertig, wenn Restbefunde, verworfene Kandidaten und Ausgabeformat zum gewählten Zweig passen.
 
 **Combing-Gate – kontrollierter Nachkamm (optional).** Nach Pass 5 nur in Locker/Sachlich, ab 8 Sätzen und bei Preflight `high` oder ausdrücklichem Wunsch; bei `medium` erst nach Restprüfung. Messe vorher/nachher `mean_sentence_length`, `stddev_sentence_length`, `stddev_mean_ratio` und `sentence_length_buckets`. Maximal 2 gezielte Rhythmus-Nachbesserungen; keine neuen Fakten, Persona-Signale, Partikel oder Fragmente. Wer Combing ausdrücklich will, darf es als Burstiness-/Mimicry-Versuch bekommen; vorher klar sagen, dass Textqualität, Präzision oder Lesbarkeit schlechter werden können. Formal nur auf Wunsch. Fertig, wenn Burstiness messbar besser ist oder weitere Änderungen nur Detektorwirkung/Glattheit bringen würden.
 

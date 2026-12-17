@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 
@@ -14,6 +15,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import rhythm_lint
 from syntax_lint import precise_context
 from cli_output import (
     CliInputError,
@@ -169,13 +171,86 @@ AUTHORITY_MARKERS = {
 OBLIGATION_PATTERNS = {
     "muss/müssen": re.compile(r"\b(?:muss|muß|müssen|muessen|müsse|müsste[n]?)\b", re.IGNORECASE),
     "verpflichtet": re.compile(r"\b(?:verpflichte\w*|verpflichtung\w*|pflicht)\b", re.IGNORECASE),
-    "nicht dürfen": re.compile(
-        r"\b(?:darf|dürfen|duerfen)\b[^.!?\r\n]{0,80}?\b(?:nicht|nur|kein\w*)\b", re.IGNORECASE
-    ),
     "unzulässig/verboten": re.compile(r"\b(?:unzulässig\w*|unzulaessig\w*|verboten\w*|untersagt\w*)\b", re.IGNORECASE),
     "unverzüglich": re.compile(r"\b(?:unverzüglich\w*|unverzueglich\w*)\b", re.IGNORECASE),
     "erforderlich": re.compile(r"\berforderlich\w*\b", re.IGNORECASE),
 }
+PERMISSION_RE = re.compile(r"\b(?:darf|dürfen|duerfen|dürfe)\b", re.IGNORECASE)
+PROHIBITION_RE = re.compile(r"\b(?:nicht|nur|kein\w*|nie|niemals|weder)\b", re.IGNORECASE)
+# "nicht nur" and "nicht zuletzt" are rhetoric, not negations.
+NEGATION_RE = re.compile(
+    r"\b(?:nicht(?!\s+(?:nur|allein|bloß|bloss|zuletzt)\b)|kein\w*|nie|niemals|weder|ohne)\b", re.IGNORECASE
+)
+PERMISSIVE_RE = re.compile(r"\b(?:kann|können|koennen|könne|könnte[n]?)\b", re.IGNORECASE)
+_NUMBER_WORD = r"(?:ein(?:e[nmrs]?)?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|vierzehn|zwanzig|dreißig)"
+# Digits are number anchors already; statutory periods are usually spelled out.
+SPELLED_PERIOD_RE = re.compile(
+    rf"\b({_NUMBER_WORD})\s+(?:(?:weitere[nrs]?|volle[nrs]?)\s+)?(Stunde|Tag|Werktag|Arbeitstag|Woche|Monat|Quartal|Jahr)(?:e[sn]?|n|s)?\b",
+    re.IGNORECASE,
+)
+QUALIFIERS = {
+    label: re.compile(rf"\b(?:{pattern})\b", re.IGNORECASE)
+    for label, pattern in {
+        "in der Regel": r"in\s+der\s+Regel|regelmäßig|im\s+Regelfall",
+        "grundsätzlich": r"grundsätzlich|im\s+Grundsatz",
+        "voraussichtlich": r"voraussichtlich",
+        "meist/häufig": r"meist(?:ens)?|häufig|oft|überwiegend|vielfach",
+        "jederzeit": r"jederzeit",
+        "frühestens/spätestens": r"frühestens|spätestens",
+        "vorherig": r"vorherige[nrsm]?|vorab|im\s+Voraus",
+        "schriftlich/Textform": r"schriftlich\w*|Schriftform|(?:in\s+)?Textform|elektronisch\w*",
+        "möglichst": r"möglichst|nach\s+Möglichkeit",
+        "insbesondere": r"insbesondere",
+        "es sei denn": r"es\s+sei\s+denn|außer(?:\s+wenn)?|ausgenommen|mit\s+Ausnahme",
+        "soweit/sofern": r"soweit|sofern|insoweit",
+        "vorbehaltlich": r"vorbehaltlich|unter\s+(?:dem\s+)?Vorbehalt",
+        "gegebenenfalls": r"gegebenenfalls|ggf|unter\s+Umständen",
+        "nur/ausschließlich": r"(?<!nicht\s)nur|ausschließlich|lediglich",
+        "mindestens/höchstens": r"mindestens|höchstens|bis\s+zu",
+        "Bewertungsvorbehalt": r"nach\s+(?:derzeitigem|aktuellem)\s+Stand|nach\s+(?:unserer|meiner)\s+(?:Auffassung|Einschätzung)|unseres\s+Erachtens",
+        "immer/stets": r"immer|stets|ausnahmslos|in\s+jedem\s+Fall",
+    }.items()
+}
+# Within one group the terms are legally distinct; one losing ground to another is a swap.
+LEGAL_TERM_GROUPS = tuple(
+    {label: re.compile(rf"\b(?:{pattern})", re.IGNORECASE) for label, pattern in group.items()}
+    for group in (
+        {
+            "Verantwortlicher": r"(?<!gemeinsam\s)Verantwortliche[nrs]?\b",
+            "gemeinsam Verantwortliche": r"gemeinsam\s+Verantwortliche\w*",
+            "Auftragsverarbeiter": r"(?:Unter)?Auftragsverarbeiter\w*",
+            "Datenschutzbeauftragter": r"Datenschutzbeauftragte\w*",
+            "betroffene Person": r"betroffene[nr]?\s+Person\w*|Betroffene[nrs]?\b",
+            "Aufsichtsbehörde": r"Aufsichtsbehörde\w*",
+            "Gericht": r"Gericht(?:e|en|s|es)?\b",
+            "Betriebsrat": r"Betriebsrat\w*",
+        },
+        {
+            "Einwilligung": r"Einwilligung\w*",
+            "Zustimmung": r"Zustimmung\w*",
+            "Genehmigung": r"Genehmigung\w*",
+            "berechtigtes Interesse": r"berechtigte[ns]?\s+Interesse\w*",
+        },
+        {"Widerruf": r"Widerruf\w*|widerruf\w*", "Widerspruch": r"Widerspruch\w*|widersprech\w*"},
+        {"anonymisiert": r"anonym\w*", "pseudonymisiert": r"pseudonym\w*"},
+        {
+            "Löschung": r"(?:ge)?lösch\w*",
+            "Einschränkung der Verarbeitung": r"Einschränkung\s+der\s+Verarbeitung",
+            "Sperrung": r"(?:ge)?sperr(?:ung|en|t)\w*",
+            "Berichtigung": r"berichtig\w*",
+        },
+        {
+            "personenbezogene Daten": r"personenbezogene[nr]?\s+Daten",
+            "sensible Daten": r"sensible[nr]?\s+Daten",
+        },
+        {
+            "Datenschutz": r"Datenschutz(?:es)?\b",
+            "Datensicherheit": r"Datensicherheit",
+            "Informationssicherheit": r"Informationssicherheit",
+            "IT-Sicherheit": r"IT-Sicherheit\b",
+        },
+    )
+)
 DIRECTION_MARKERS = {
     "increase": {
         "erhoeht",
@@ -281,12 +356,161 @@ def norm_key(value: str) -> str:
     return normalized
 
 
-def weakened_obligations(before: str, after: str) -> list[str]:
+def sentences(text: str) -> list[str]:
+    """Split abbreviation-safe; a full stop in "Art. 28 Abs. 2" must not end a sentence."""
     return [
+        sentence
+        for block in re.split(r"(?:\r?\n[ \t]*){2,}", text)
+        for sentence in rhythm_lint.split_sentences(re.sub(r"\s+", " ", block))
+    ]
+
+
+def weakened_obligations(before: str, after: str) -> list[str]:
+    labels = [
         label
         for label, pattern in OBLIGATION_PATTERNS.items()
         if len(pattern.findall(after)) < len(pattern.findall(before))
     ]
+
+    def prohibitions(text: str) -> int:
+        return sum(
+            bool(PERMISSION_RE.search(sentence) and PROHIBITION_RE.search(sentence)) for sentence in sentences(text)
+        )
+
+    if prohibitions(after) < prohibitions(before):
+        labels.append("nicht dürfen")
+    return labels
+
+
+def qualifier_changes(before: str, after: str) -> tuple[list[str], list[str]]:
+    removed, added = [], []
+    for label, pattern in QUALIFIERS.items():
+        difference = len(pattern.findall(after)) - len(pattern.findall(before))
+        if difference < 0:
+            removed.append(label)
+        elif difference > 0:
+            added.append(label)
+    return removed, added
+
+
+LEGAL_TEXT_RE = re.compile(
+    r"\b(?:muss|müssen|darf|dürfen|soll(?:te)?[n]?|kann|können|[Vv]erpflicht\w*|[Pp]flicht\w*|erforderlich\w*|(?:un)?zulässig\w*"
+    r"|verboten|untersagt|unverzüglich|Frist\w*|Recht(?:e|s)?|\w+recht|Urteil\w*|Beschluss\w*|DSK|EDSA|EuGH|EuG|BGH|BAG|BVerwG"
+    r"|Aufsichtsbehörde\w*|Verantwortliche\w*|Auftragsverarbeiter\w*|Datenschutzbeauftragte\w*|Betroffene\w*"
+    r"|Einwilligung\w*|personenbezogen\w*|gelöscht|Löschung\w*)\b"
+)
+# Words that a rewrite may shuffle freely without touching the statement.
+FUNCTION_WORDS = frozenset(
+    """der die das den dem des ein eine einen einem einer eines und aber auch sowie dass daß ob als wie so zu zum zur
+    in im an am auf aus bei beim mit von vom nach für über unter durch um gemäß laut es er sie ihr ihre ihren ihrem
+    sein seine seinen seiner ihm ihn ihnen sich wir uns unser unsere dies diese dieser dieses diesen diesem dabei dazu
+    damit daher deshalb darüber hinaus zudem außerdem ferner zunächst hier dort ist sind war wird werden wurde worden sei
+    hat haben hatte weil da denn doch noch schon nun""".split()
+)
+
+
+def sentence_changes(before: str, after: str) -> list[str]:
+    """List word-level differences per sentence as a reading aid for legal texts.
+
+    Word lists cannot cover every way to shift a legal statement, so this reports what
+    changed and leaves the judgement to the reader. Pure reordering stays silent, except
+    when the order of two roles changed ("A informiert B" / "B informiert A").
+    """
+    if before == after or not (NORM_RE.search(before) or LEGAL_TEXT_RE.search(before)):
+        return []
+
+    def words(sentence: str) -> dict[str, str]:
+        tokens = rhythm_lint.tokens(NORM_RE.sub(" ", sentence))
+        return {t.casefold(): t for t in tokens if t.casefold() not in FUNCTION_WORDS}
+
+    def roles(sentence: str) -> list[str]:
+        found = [(m.start(), label) for label, p in LEGAL_TERM_GROUPS[0].items() for m in p.finditer(sentence)]
+        return [label for _, label in sorted(found)]
+
+    after_sentences = sentences(after)
+    unchanged = set(after_sentences)
+    candidates = [(words(sentence), sentence) for sentence in after_sentences]
+    changes = []
+    for sentence in sentences(before):
+        if sentence in unchanged:
+            continue
+        old = words(sentence)
+        scores = [len(old.keys() & new.keys()) / max(1, len(old.keys() | new.keys())) for new, _ in candidates]
+        best = max(range(len(scores)), key=scores.__getitem__, default=None)
+        label = sentence if len(sentence) <= 60 else sentence[:57].rstrip() + "..."
+        if best is None or scores[best] < 0.2:
+            changes.append(f"{label}: kein entsprechender Satz mehr")
+            continue
+        # A split sentence continues in its neighbours; words kept there are not lost.
+        nearby = {word for new, _ in candidates[max(0, best - 1) : best + 2] for word in new}
+        lost = [surface for key, surface in old.items() if key not in nearby]
+        gained = [surface for key, surface in candidates[best][0].items() if key not in old]
+        order = roles(sentence), roles(candidates[best][1])
+        notes = [f"-{word}" for word in lost] + [f"+{word}" for word in gained]
+        if len(set(order[0])) > 1 and sorted(order[0]) == sorted(order[1]) and order[0] != order[1]:
+            notes.append("Reihenfolge der Rollen geändert")
+        if notes:
+            changes.append(f"{label}: {', '.join(notes)}")
+    return changes
+
+
+def changed_periods(before: str, after: str) -> list[str]:
+    def periods(text: str) -> Counter:
+        return Counter(
+            f"{'ein' if m.group(1).casefold().startswith('ein') else m.group(1).casefold()} {m.group(2).capitalize()}"
+            for m in SPELLED_PERIOD_RE.finditer(text)
+        )
+
+    old, new = periods(before), periods(after)
+    return [f"-{item}" for item in (old - new)] + [f"+{item}" for item in (new - old)]
+
+
+def swapped_legal_terms(before: str, after: str) -> list[str]:
+    swaps = []
+    for group in LEGAL_TERM_GROUPS:
+        delta = {label: len(p.findall(after)) - len(p.findall(before)) for label, p in group.items()}
+        lost = [label for label, value in delta.items() if value < 0]
+        gained = [label for label, value in delta.items() if value > 0]
+        if lost and gained:
+            swaps.append(f"{'/'.join(lost)} -> {'/'.join(gained)}")
+    return swaps
+
+
+def moved_norms(before: str, after: str) -> list[str]:
+    """Find citations that now sit in a sentence whose content belonged to another citation.
+
+    Sentences are compared by content words. Only a clearly better match that cites a
+    different norm counts, so splitting, merging, and reordering sentences stay silent.
+    """
+
+    if before == after:
+        return []
+
+    def profile(text: str) -> list[tuple[dict[str, str], set[str]]]:
+        result = {}
+        for sentence in sentences(text):
+            norms = {norm_key(m.group(0)): normalize(m.group(0)) for m in NORM_RE.finditer(sentence)}
+            words = {w.casefold()[:8] for w in rhythm_lint.tokens(NORM_RE.sub(" ", sentence)) if len(w) > 3}
+            if norms and words:
+                result[(frozenset(norms), frozenset(words))] = (norms, words)
+        return list(result.values())
+
+    def overlap(left: set[str], right: set[str]) -> float:
+        return len(left & right) / len(left | right) if left | right else 0.0
+
+    after_profile = profile(after)
+    moved = []
+    for norms, words in profile(before):
+        for key, surface in norms.items():
+            here = max((overlap(words, w) for n, w in after_profile if key in n), default=None)
+            if here is None:
+                continue
+            if here >= 0.99:
+                continue
+            elsewhere = max((overlap(words, w) for n, w in after_profile if not set(n) & set(norms)), default=0.0)
+            if elsewhere >= 0.4 and elsewhere > here:
+                moved.append(surface)
+    return moved
 
 
 def token_in_named_entity(doc: object, start: int, end: int) -> bool:
@@ -325,7 +549,8 @@ def proper_name_anchors(text: str, nlp: object | None = None) -> set[str]:
             continue
         token_start = match.start() + raw.index(token, pos)
         token_end = token_start + len(token)
-        prefix = text[:token_start]
+        # The checks below only look at what directly precedes the token; the full prefix was quadratic.
+        prefix = text[max(0, token_start - 200) : token_start]
         preceding = re.search(r"([\wÄÖÜäöüß-]+)\s+$", prefix)
         if preceding and preceding.group(1).lower() in DETERMINERS:
             continue
@@ -472,6 +697,53 @@ def lint(before: str, after: str, precise: bool = False) -> list[dict]:
             "obligation_weakened",
             "Normative wording occurs less often than before; check that no duty was softened.",
             weakened,
+        )
+
+    before_negations, after_negations = (len(NEGATION_RE.findall(text)) for text in (before, after))
+    if before_negations != after_negations:
+        add_finding(
+            findings,
+            "warning",
+            "negation_changed",
+            "Number of negations changed; check that no prohibition or exception flipped.",
+            [f"{before_negations} -> {after_negations}"],
+        )
+    before_options, after_options = (len(PERMISSIVE_RE.findall(text)) for text in (before, after))
+    if before_options != after_options:
+        add_finding(
+            findings,
+            "warning",
+            "permission_changed",
+            "Number of optional statements (kann/können) changed; check the legal consequence.",
+            [f"{before_options} -> {after_options}"],
+        )
+    periods = changed_periods(before, after)
+    if periods:
+        add_finding(findings, "warning", "period_changed", "Spelled-out period changed.", periods)
+    removed_qualifiers, added_qualifiers = qualifier_changes(before, after)
+    if removed_qualifiers:
+        add_finding(
+            findings, "warning", "qualifier_removed", "Restriction or exception was removed.", removed_qualifiers
+        )
+    if added_qualifiers:
+        add_finding(findings, "warning", "qualifier_added", "Restriction or exception was added.", added_qualifiers)
+    swaps = swapped_legal_terms(before, after)
+    if swaps:
+        add_finding(findings, "warning", "legal_term_changed", "Legally distinct terms were exchanged.", swaps)
+    moved = moved_norms(before, after)
+    if moved:
+        add_finding(
+            findings, "warning", "norm_moved", "Citation now supports a different statement than before.", moved
+        )
+
+    changed_sentences = sentence_changes(before, after)
+    if changed_sentences:
+        add_finding(
+            findings,
+            "info",
+            "sentence_changed",
+            "Sentences with changed wording; read each one against the original.",
+            changed_sentences,
         )
 
     before_direction = direction_profile(before)

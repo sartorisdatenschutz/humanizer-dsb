@@ -23,7 +23,10 @@ Was für die Branche dazukommt:
 
 - **Normschutz:** Wird aus `Art. 6 Abs. 1 lit. f DSGVO` beim Umformulieren `lit. a`, blockiert die
   Vorher-/Nachher-Prüfung. Das gilt auch für Sätze, Nummern, Erwägungsgründe, Aktenzeichen und ECLI.
-- **Pflichtenschutz:** Ein Warnhinweis erscheint, wenn `muss`, `darf nicht` oder `unverzüglich` verloren geht.
+- **Pflichtenschutz:** Warnungen erscheinen, wenn Pflichten, Verbote, Fristen, Einschränkungen wie
+  `in der Regel` oder Rechtsbegriffe verloren gehen oder vertauscht werden.
+- **Leseliste:** Für jeden geänderten Satz nennt die Prüfung die verlorenen und neuen Wörter, weil keine
+  Wortliste alle Verschiebungen einer Rechtsaussage kennt.
 - **Branchenhinweise:** Der Sammelcheck meldet überholte Namen wie TTDSG, absolute Zusagen wie
   „100 % DSGVO-konform“ und gehäufte Datenschutz-Floskeln.
 - **Zurückhaltung bei Rechtsdokumenten:** Datenschutzerklärung, AVV, TOM, VVT und DSFA werden nur
@@ -208,9 +211,11 @@ Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md). Release-Regel mit Tag und GitHub 
 
 ## Was ist neu?
 
-- **1.0.0** - Erste Fassung für Datenschutzbeauftragte auf Basis von humanizer-de 5.28.4. Neu sind das
-  Datenschutz-Profil, der Datenschutz-Linter, der Schutz vollständiger Normzitate und Aktenzeichen und
-  die Warnung bei abgeschwächten Pflichten. Dazu kommen mehrere Sicherheitskorrekturen.
+- **1.1.0** - Die Vorher-/Nachher-Prüfung erkennt deutlich mehr verschobene Rechtsaussagen. Im Praxistest
+  mit 1.0.0 fielen 9 von 18 absichtlich eingebauten Fehlern nicht auf, darunter ein gekipptes Verbot neben
+  einem Normzitat. Neu sind Warnungen für Verneinungen, Einschränkungen, ausgeschriebene Fristen, `kann`,
+  vertauschte Rechtsbegriffe und vertauschte Normen sowie eine Leseliste aller geänderten Sätze. Lange Texte
+  werden schneller geprüft.
 
 Alle früheren Versionen: [CHANGELOG.md](CHANGELOG.md).
 

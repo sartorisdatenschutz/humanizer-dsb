@@ -1,6 +1,6 @@
 # Humanizer-DSB Pattern Catalog
 
-Vollständiger Musterkatalog für Humanizer DSB v1.0.0. Nur bei konkreter Musterdiagnose, Audit oder Grenzfällen laden.
+Vollständiger Musterkatalog für Humanizer DSB v1.1.0. Nur bei konkreter Musterdiagnose, Audit oder Grenzfällen laden.
 
 ## Kurzreferenz
 

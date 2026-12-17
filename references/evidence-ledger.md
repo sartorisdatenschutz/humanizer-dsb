@@ -144,7 +144,15 @@ Finding-Kinds:
 
 - `removed_<anker>` / `added_<anker>` – Anker verschwunden bzw. neu eingeführt. Anker-Arten: `number`, `date`, `url`, `doi`, `paragraph`, `code`, `quote` (jeweils Blocker) sowie `proper_name` (Warning).
 - `authority_strengthened` (Blocker) – starker Autoritätsmarker (z. B. „belegt“, „muss“) neu im After.
-- `obligation_weakened` (Warning) – Pflicht- oder Verbotswörter (`muss`, `darf nicht`, `unverzüglich`, `erforderlich` u. a.) kommen im After seltener vor als im Before. Nur im Paar-Modus.
+- `obligation_weakened` (Warning) – Pflicht- oder Verbotswörter (`muss`, `darf nicht`, `unverzüglich`, `erforderlich` u. a.) kommen im After seltener vor als im Before.
+- `negation_changed`, `permission_changed`, `period_changed` (Warning) – Zahl der Verneinungen, der `kann`-Aussagen oder ausgeschriebene Fristen („einen Monat“) geändert.
+- `qualifier_removed` / `qualifier_added` (Warning) – Einschränkung oder Ausnahme verschwunden bzw. neu („in der Regel“, „es sei denn“, „immer“).
+- `legal_term_changed` (Warning) – ein Rechtsbegriff nimmt zugunsten eines anderen derselben Gruppe ab.
+- `norm_moved` (Warning) – ein Normzitat steht jetzt bei einer anderen Aussage.
+- `sentence_changed` (Info) – Leseliste für Datenschutztexte: verlorene (`-`) und neue (`+`) Wörter je geändertem Satz.
+
+Die Befunde ab `obligation_weakened` gibt es nur im Paar-Modus, nicht gegen ein Ledger. Weitere Kinds:
+
 - `hedge_removed` (Warning) – Hedge (z. B. „kann“, „vermutlich“) entfernt, während starke Marker im After stehen.
 - `claim_direction_changed` (Blocker) – Aussagerichtung kippt zwischen Zunahme und Abnahme.
 

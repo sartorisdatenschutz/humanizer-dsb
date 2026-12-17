@@ -19,17 +19,17 @@ spec.loader.exec_module(doctor)
 import cli_output
 
 
-def write_bundle_fixture(root: Path, *, patterns_version: str = "1.0.0") -> None:
+def write_bundle_fixture(root: Path, *, patterns_version: str = "1.1.0") -> None:
     (root / "scripts").mkdir()
     (root / "references").mkdir()
-    (root / "SKILL.md").write_text("metadata:\n  version: 1.0.0\n", encoding="utf-8")
+    (root / "SKILL.md").write_text("metadata:\n  version: 1.1.0\n", encoding="utf-8")
     (root / "scripts" / "humanizer_audit.py").touch()
     (root / "references" / "patterns.md").write_text(
         f"# Humanizer-DSB Pattern Catalog\n\nVollständiger Musterkatalog für Humanizer DSB v{patterns_version}.\n",
         encoding="utf-8",
     )
     (root / "references" / "decision-tables.md").write_text(
-        "# Humanizer-DSB Decision Tables\n\nNutze diese Tabellen als Kurzlogik für v1.0.0.\n",
+        "# Humanizer-DSB Decision Tables\n\nNutze diese Tabellen als Kurzlogik für v1.1.0.\n",
         encoding="utf-8",
     )
 
@@ -63,7 +63,7 @@ class DoctorTests(unittest.TestCase):
 
         self.assertTrue(report["ok"])
         self.assertEqual(report["name"], "humanizer-dsb")
-        self.assertEqual(report["version"], "1.0.0")
+        self.assertEqual(report["version"], "1.1.0")
         self.assertEqual(
             report["privacy"],
             "No user text was read; only the listed repository and skill files were read.",
@@ -245,7 +245,7 @@ class DoctorTests(unittest.TestCase):
 
         version_sync = next(item for item in checks if item["id"] == "version_sync")
         self.assertEqual(version_sync["status"], "ok")
-        self.assertEqual(version_sync["version"], "1.0.0")
+        self.assertEqual(version_sync["version"], "1.1.0")
 
     def test_human_report_has_clear_summary(self):
         output = doctor.format_report(self.report)

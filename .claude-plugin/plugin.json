@@ -1,7 +1,7 @@
 {
   "name": "humanizer-dsb",
   "description": "Deutscher Stil-Editor für Datenschutzbeauftragte: findet und entfernt KI-Schreibmuster, schützt Normverweise, Pflichten und Rechtsbegriffe und markiert absolute Zusagen und überholte Normen. Supports Claude Code and Codex. 72 Muster in 10 Kategorien plus Datenschutz-Profil.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "sartorisdatenschutz",
     "url": "https://github.com/sartorisdatenschutz"

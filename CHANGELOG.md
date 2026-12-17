@@ -3,6 +3,10 @@
 Der neueste Eintrag steht im README unter [„Was ist neu?“](README.md#was-ist-neu).
 Hier stehen alle früheren Versionen.
 
+- **1.0.0** - Erste Fassung für Datenschutzbeauftragte auf Basis von humanizer-de 5.28.4. Neu sind das
+  Datenschutz-Profil, der Datenschutz-Linter, der Schutz vollständiger Normzitate und Aktenzeichen und
+  die Warnung bei abgeschwächten Pflichten. Dazu kommen mehrere Sicherheitskorrekturen.
+
 ## Vorgeschichte: humanizer-de
 
 humanizer-dsb beginnt mit 1.0.0. Die folgenden Einträge stammen aus dem Originalprojekt

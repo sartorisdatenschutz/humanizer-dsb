@@ -119,6 +119,144 @@ class NormAnchorTests(unittest.TestCase):
         self.assertNotIn("obligation_weakened", evidence("Sie muss melden.", "Melden muss sie."))
 
 
+LEGAL_BEFORE = (
+    "In der heutigen digitalen Welt ist der Umgang mit Datenpannen von entscheidender Bedeutung. Wir nehmen den "
+    "Schutz Ihrer Daten sehr ernst. Es ist wichtig zu beachten, dass der Verantwortliche eine Verletzung des Schutzes "
+    "personenbezogener Daten gemäß Art. 33 Abs. 1 S. 1 DSGVO unverzüglich und möglichst binnen 72 Stunden melden muss, "
+    "es sei denn, dass die Verletzung voraussichtlich nicht zu einem Risiko führt.\n\n"
+    "Darüber hinaus muss der Auftragsverarbeiter dem Verantwortlichen eine Verletzung nach Art. 33 Abs. 2 DSGVO "
+    "unverzüglich melden. Darüber hinaus darf er weitere Auftragsverarbeiter nach Art. 28 Abs. 2 DSGVO nicht ohne "
+    "Genehmigung einsetzen.\n\n"
+    "Für Cookies ist nach § 25 Abs. 1 TTDSG in der Regel eine Einwilligung erforderlich. Das Urteil des EuGH "
+    "(C-311/18) unterstreicht die Bedeutung von Drittlandtransfers.\n"
+)
+LEGAL_AFTER = (
+    "Eine Verletzung des Schutzes personenbezogener Daten muss der Verantwortliche gemäß Art. 33 Abs. 1 S. 1 DSGVO "
+    "unverzüglich und möglichst binnen 72 Stunden melden, es sei denn, dass die Verletzung voraussichtlich nicht zu "
+    "einem Risiko führt.\n\n"
+    "Der Auftragsverarbeiter muss dem Verantwortlichen eine Verletzung nach Art. 33 Abs. 2 DSGVO unverzüglich melden. "
+    "Weitere Auftragsverarbeiter darf er nach Art. 28 Abs. 2 DSGVO nicht ohne Genehmigung einsetzen.\n\n"
+    "Für Cookies ist nach § 25 Abs. 1 TTDSG in der Regel eine Einwilligung erforderlich. Das Urteil des EuGH "
+    "(C-311/18) betrifft Drittlandtransfers.\n"
+)
+
+
+class LegalDriftTests(unittest.TestCase):
+    """The 18 deliberate errors from the 1.0.0 field test; nine of them passed unnoticed."""
+
+    def legal_kinds(self, before, after):
+        return {
+            kind
+            for kind, severity in evidence(before, after).items()
+            if severity != "info" and not kind.endswith("_proper_name")
+        }
+
+    def test_faithful_rewrite_is_silent(self):
+        self.assertEqual(self.legal_kinds(LEGAL_BEFORE, LEGAL_AFTER), set())
+
+    def test_each_deliberate_error_is_reported(self):
+        exception = ", es sei denn, dass die Verletzung voraussichtlich nicht zu einem Risiko führt"
+        cases = (
+            ("Art. 33 Abs. 2 DSGVO", "Art. 33 Abs. 3 DSGVO", "removed_paragraph"),
+            ("Abs. 1 S. 1 DSGVO", "Abs. 1 DSGVO", "removed_paragraph"),
+            ("72 Stunden", "96 Stunden", "removed_number"),
+            ("C-311/18", "C-131/18", "removed_paragraph"),
+            ("25 Abs. 1 TTDSG", "25 Abs. 1 TDDDG", "removed_paragraph"),
+            ("Der Auftragsverarbeiter muss", "Der Auftragsverarbeiter sollte", "obligation_weakened"),
+            ("Der Auftragsverarbeiter muss", "Der Auftragsverarbeiter kann", "obligation_weakened"),
+            ("DSGVO unverzüglich melden", "DSGVO zeitnah melden", "obligation_weakened"),
+            ("Einwilligung erforderlich", "Einwilligung sinnvoll", "obligation_weakened"),
+            ("nicht ohne Genehmigung", "ohne Genehmigung", "obligation_weakened"),
+            (" in der Regel", "", "qualifier_removed"),
+            ("in der Regel", "immer", "qualifier_added"),
+            ("voraussichtlich ", "", "qualifier_removed"),
+            ("möglichst ", "", "qualifier_removed"),
+            (exception, "", "qualifier_removed"),
+            ("Daten muss der Verantwortliche", "Daten muss der Auftragsverarbeiter", "legal_term_changed"),
+            ("Einwilligung", "Zustimmung", "legal_term_changed"),
+        )
+        for old, new, expected in cases:
+            with self.subTest(old=old, new=new):
+                self.assertEqual(LEGAL_AFTER.count(old), 1)
+                self.assertIn(expected, self.legal_kinds(LEGAL_BEFORE, LEGAL_AFTER.replace(old, new)))
+
+    def test_second_text_covers_periods_options_and_word_forms(self):
+        cases = (
+            ("Die Frist beträgt einen Monat.", "Die Frist beträgt drei Monate.", "period_changed"),
+            ("Sie kann verlängert werden.", "Sie wird verlängert.", "permission_changed"),
+            ("Er hat Auskunft zu erteilen.", "Er kann Auskunft erteilen.", "permission_changed"),
+            ("Die Daten werden gelöscht.", "Die Daten werden gesperrt.", "legal_term_changed"),
+            ("Das Gericht ordnet es an.", "Die Aufsichtsbehörde ordnet es an.", "legal_term_changed"),
+            ("Sie ist jederzeit widerruflich.", "Sie ist widerruflich.", "qualifier_removed"),
+            ("Daten bleiben meist personenbezogen.", "Daten bleiben personenbezogen.", "qualifier_removed"),
+        )
+        for before, after, expected in cases:
+            with self.subTest(before=before):
+                self.assertIn(expected, self.legal_kinds(before, after))
+        self.assertEqual(self.legal_kinds("Binnen eines Monats antworten.", "Antworten binnen einem Monat."), set())
+
+    def reading_list(self, before, after):
+        return " | ".join(evidence_lint.sentence_changes(before, after))
+
+    def test_reading_list_names_changes_no_word_list_covers(self):
+        for before, after, expected in (
+            ("Bei hohem Risiko ist Art. 35 DSGVO zu prüfen.", "Bei Risiko ist Art. 35 DSGVO zu prüfen.", "-hohem"),
+            ("Die DSK empfiehlt eine Abwägung.", "Die DSK verlangt eine Abwägung.", "-empfiehlt, +verlangt"),
+            ("Name oder Adresse nach Art. 5 DSGVO.", "Name und Adresse nach Art. 5 DSGVO.", "-oder"),
+            ("Das gilt nach Art. 5 DSGVO. Viele Firmen löschen.", "Das gilt nach Art. 5 DSGVO. Alle Firmen löschen.", "-Viele"),
+            ("Die Pflicht gilt. Der Bericht fehlt.", "Die Pflicht gilt.", "kein entsprechender Satz"),
+            ("Die Speicherung ist zulässig.", "Die Speicherung ist unzulässig.", "-zulässig, +unzulässig"),
+            (
+                "Der Auftragsverarbeiter informiert den Verantwortlichen.",
+                "Der Verantwortliche informiert den Auftragsverarbeiter.",
+                "Reihenfolge der Rollen",
+            ),
+        ):
+            with self.subTest(before=before):
+                self.assertIn(expected, self.reading_list(before, after))
+
+    def test_reading_list_ignores_order_splits_and_plain_prose(self):
+        self.assertEqual(
+            self.reading_list("Nach Art. 5 DSGVO gilt Zweckbindung.", "Zweckbindung gilt nach Art. 5 DSGVO."), ""
+        )
+        self.assertEqual(
+            self.reading_list(
+                "Nach Art. 30 DSGVO führt die Stelle ein Verzeichnis und prüft es jährlich.",
+                "Die Stelle führt nach Art. 30 DSGVO ein Verzeichnis. Sie prüft es jährlich.",
+            ),
+            "",
+        )
+        self.assertEqual(self.reading_list("Der Kaffee schmeckt gut.", "Der Tee schmeckt gut."), "")
+
+    def test_long_documents_stay_fast(self):
+        text = LEGAL_BEFORE * 60
+        started = time.perf_counter()
+        evidence_lint.lint(text, text.replace("Regel", "Praxis"))
+        self.assertLess(time.perf_counter() - started, 8)
+
+    def test_exchanged_citations_are_reported(self):
+        swapped = LEGAL_AFTER.replace("Art. 33 Abs. 2", "@").replace("Art. 28 Abs. 2", "Art. 33 Abs. 2")
+        self.assertIn("norm_moved", self.legal_kinds(LEGAL_BEFORE, swapped.replace("@", "Art. 28 Abs. 2")))
+
+    def test_restructuring_does_not_look_like_a_moved_citation(self):
+        before = (
+            "Der Verantwortliche führt nach Art. 30 DSGVO ein Verzeichnis und benennt nach Art. 37 DSGVO einen "
+            "Datenschutzbeauftragten. Betroffene erhalten nach Art. 15 DSGVO Auskunft über ihre Daten."
+        )
+        after = (
+            "Betroffene erhalten nach Art. 15 DSGVO Auskunft über ihre Daten. Der Verantwortliche führt nach Art. 30 "
+            "DSGVO ein Verzeichnis. Nach Art. 37 DSGVO benennt er einen Datenschutzbeauftragten."
+        )
+        self.assertEqual(self.legal_kinds(before, after), set())
+
+    def test_rhetorical_negation_and_equivalent_qualifier_are_silent(self):
+        self.assertEqual(
+            self.legal_kinds("Das betrifft nicht nur Banken, sondern auch Praxen.", "Das betrifft Banken und Praxen."),
+            set(),
+        )
+        self.assertEqual(self.legal_kinds("Das gilt in der Regel.", "Das gilt regelmäßig."), set())
+
+
 class HardeningTests(unittest.TestCase):
     def test_executables_are_never_taken_from_the_current_directory(self):
         name = "humanizer-planted"
